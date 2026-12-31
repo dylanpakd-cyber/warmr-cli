@@ -1,8 +1,8 @@
 # Your first draft
 
-1. [Create a connector](auth.md) and set `WARMR_TOKEN`. Complete [Claude Code setup](../clients/claude-code.md) first. From the clone, replace `warmr` below with `node bin/warmr.mjs`.
+1. [Create a connector](auth.md) and set `WARMR_TOKEN`. Your Mac may need [Claude Code](../clients/claude-code.md) later to save the draft on your phone. From the clone, replace `warmr` below with `node bin/warmr.mjs`.
 2. Run `warmr setup status --json`, then `warmr handles list`. Ask which phone belongs to each Instagram or TikTok handle and Facebook profile name. A saved name does not prove a login.
-3. Ask once for permission to make automatic drafts at suggested times. After a yes, register each account as below. Use 0 instead of 5 and omit `--confirmed` to disable automatic drafts. The 5 is not a five-minute delay.
+3. Ask once for permission to make automatic drafts at suggested times. After a yes, register each account as below. To disable automatic drafts with the owner’s approval, use `--draft-delay-minutes 0 --confirmed`. The 5 is not a five-minute delay.
 
 ```sh
 warmr handles register --platform instagram --username "$HANDLE" --phone-id "$PHONE_ID" --draft-delay-minutes 5 --confirmed

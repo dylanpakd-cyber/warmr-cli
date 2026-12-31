@@ -6,7 +6,7 @@ List the owner’s handles and available phones. Ask for Instagram and TikTok ha
 
 ## warmr.handles.register
 
-Register an owner-supplied handle on the chosen phone. With one onboarding yes for automatic drafts at suggested times, set draft_delay_minutes=5 and confirmed=true. Use 0 to disable. Never infer consent or phone.
+Register an owner-supplied handle on the chosen phone, even if it is offline. With one onboarding yes for automatic drafts at suggested times, set draft_delay_minutes=5 and confirmed=true. To disable automatic drafts with owner approval, set draft_delay_minutes=0 and confirmed=true. Never infer consent or phone.
 
 ## warmr.clips.prepare
 
