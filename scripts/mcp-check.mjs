@@ -28,6 +28,7 @@ createInterface({ input: process.stdin }).on('line', line => {
   if (m.method === 'test/exit') process.exit(7)
   if (m.method === 'tools/call') {
     const data = { name: m.params.name, arguments: m.params.arguments, argv }
+    if (m.params.arguments.handle === 'slow') return
     if (m.params.arguments.handle === 'fail') return send({ jsonrpc: '2.0', id: m.id, result: { isError: true, content: [{ type: 'text', text: 'No such account.' }] } })
     return send({ jsonrpc: '2.0', id: m.id, result: { structuredContent: data, content: [{ type: 'text', text: JSON.stringify(data) }] } })
   }
@@ -232,6 +233,34 @@ try {
   assert.equal(missing.stdout, '')
   assert.match(missing.stderr, /Warmr app was not found/)
   console.log('PASS accounts list, add and remove through the local app; errors and exit codes')
+
+  // Coming in v4.0.1: add-everywhere and incubate.
+  const everywhere = JSON.parse((await cli(['accounts', 'add-everywhere', '--handle', '@brand', '--phone', 'iPhone 15', '--dry-run'], { WARMR_APP_PATH: app })).stdout)
+  assert.deepEqual(everywhere, { name: 'warmr.accounts.add_handle_everywhere', arguments: { handle: '@brand', phone: 'iPhone 15', dryRun: true }, argv: expectedArgs(false) })
+  assert.equal((await cli(['accounts', 'add-everywhere', '--handle', 'x', '--platform', 'tiktok'], { WARMR_APP_PATH: app })).code, 2)
+  assert.equal((await cli(['accounts', 'add-everywhere', '--handle', 'a', '--handle', 'b'], { WARMR_APP_PATH: app })).code, 2)
+  const incubate = JSON.parse((await cli(['accounts', 'incubate', '--handle', '@brand', '--platform', 'tiktok', '--platform', 'instagram', '--timezone', 'America/New_York', '--facebook-name', 'Brand Co', '--dry-run'], { WARMR_APP_PATH: app })).stdout)
+  assert.deepEqual(incubate, { name: 'warmr.accounts.incubate', arguments: { handle: '@brand', platforms: ['tiktok', 'instagram'], timezone: 'America/New_York', facebookName: 'Brand Co', dryRun: true }, argv: expectedArgs(false) })
+  assert.deepEqual(JSON.parse((await cli(['accounts', 'incubate', '--handle', 'solo'], { WARMR_APP_PATH: app })).stdout).arguments, { handle: 'solo' })
+  assert.equal((await cli(['accounts', 'incubate'], { WARMR_APP_PATH: app })).code, 2)
+  assert.equal((await cli(['accounts', 'incubate', '--handle', 'x', '--platform', 'tiktok', '--platform', 'myspace'], { WARMR_APP_PATH: app })).code, 2)
+  assert.equal((await cli(['accounts', 'remove', '--handle', 'x', '--platform', 'tiktok', '--platform', 'instagram'], { WARMR_APP_PATH: app })).code, 2)
+  // Hosted tools still take --platform once.
+  assert.equal((await cli(['handles', 'register', '--platform', 'tiktok', '--platform', 'instagram', '--username', 'a', '--phone-id', 'p'], {})).code, 2)
+  for (const name of ['add-everywhere', 'incubate']) {
+    const shown = await cli(['accounts', name, '--help'], {})
+    assert.match(shown.stdout, /Coming in Warmr v4\.0\.1\./)
+    assert.doesNotMatch(shown.stdout, /warmr\.accounts\.|warmrctl|Claude|MCP|dryRun/)
+  }
+  assert.match((await cli(['--help'], {})).stdout, /accounts incubate --handle <name> \(coming in v4\.0\.1\)/)
+  const docs = readFileSync('docs/cli.md', 'utf8')
+  for (const row of ['`warmr accounts add-everywhere --handle <name>` | Coming in v4.0.1.', '`warmr accounts incubate --handle <name>` | Coming in v4.0.1.']) assert.ok(docs.includes(row), row)
+  assert.doesNotMatch(docs, /add_handle_everywhere|accounts\.incubate/)
+  // Incubation gets a long timeout; callLocal honours it.
+  assert.match(readFileSync(bin, 'utf8'), /name: 'warmr\.accounts\.incubate'[^\n]*timeoutMs: 15 \* 60 \* 1000/)
+  const { callLocal } = await import('../src/mcp.mjs')
+  await assert.rejects(callLocal(app, 'test.slow', { handle: 'slow' }, { timeoutMs: 300 }), /did not answer in time/)
+  console.log('PASS accounts add-everywhere and incubate (v4.0.1): arguments, validation, help, docs, long timeout')
 
   const attach = await cli(['attach'], {})
   assert.match(attach.stdout, /claude mcp add --scope user warmr -- npx -y https:\/\/github\.com\/dylanpakd-cyber\/warmr-cli\/archive\/refs\/heads\/main\.tar\.gz mcp/)
