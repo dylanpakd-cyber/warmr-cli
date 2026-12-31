@@ -13,7 +13,7 @@ Please follow these steps:
 2. Otherwise, add Warmr at user scope with:
    claude mcp add --scope user warmr -- npx -y https://github.com/dylanpakd-cyber/warmr-cli/archive/refs/heads/main.tar.gz mcp
    (If I ever want the hosted HTTP MCP instead, the endpoint is `https://app.warmr.so/api/mcp` with an optional `Authorization: Bearer` token created at https://app.warmr.so/connect-agent.)
-3. Verify the connection by calling `accounts.list` (`warmr.accounts.list`) and tell me what you see.
+3. Verify the connection by calling `warmr.accounts.list` (over hosted HTTP, `warmr.handles.list`) and tell me what you see.
 4. If this session can't see newly added MCP tools until a reload, verify with the CLI check:
    npx -y https://github.com/dylanpakd-cyber/warmr-cli/archive/refs/heads/main.tar.gz accounts list
    and tell me to reload Claude Code so the MCP tools appear.

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { execFile, spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
@@ -14,7 +14,13 @@ const app = join(root, 'Warmr.app')
 const serverDir = join(app, 'Contents/Resources/AgentMCP/warmr-mcp')
 mkdirSync(serverDir, { recursive: true })
 mkdirSync(join(app, 'Contents/MacOS'), { recursive: true })
-writeFileSync(join(app, 'Contents/MacOS/warmrctl'), '')
+// A stand-in for the bundled warmrctl: prints a JSON-RPC envelope like the real one.
+writeFileSync(join(app, 'Contents/MacOS/warmrctl'), `#!${process.execPath}
+if (process.argv.slice(2).join(' ') !== 'accounts list --json') { process.stderr.write('bad args'); process.exit(64) }
+if (process.env.FAKE_WARMRCTL_FAIL) { process.stdout.write(JSON.stringify({ id: 1, jsonrpc: '2.0', error: { code: -1, message: 'Warmr is not running.' } })); process.exit(1) }
+process.stdout.write(JSON.stringify({ id: 'x', jsonrpc: '2.0', result: { schema: '1.0', lists: [{ id: 'L1', name: 'Main', handles: ['@one'] }] } }) + '\\n')
+`)
+chmodSync(join(app, 'Contents/MacOS/warmrctl'), 0o755)
 // A stand-in for the app's bundled server: newline-delimited JSON-RPC over stdio.
 writeFileSync(join(serverDir, 'warmr-mcp.mjs'), `
 import { createInterface } from 'node:readline'
@@ -26,6 +32,15 @@ createInterface({ input: process.stdin }).on('line', line => {
   const m = JSON.parse(line)
   if (m.method === 'initialize') return send({ jsonrpc: '2.0', id: m.id, result: { protocolVersion: m.params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name: 'fake' }, argv } })
   if (m.method === 'test/exit') process.exit(7)
+  // FAKE_V400 mimics Warmr 4.0.0: no warmr.accounts.list tool. tools/list has two pages.
+  if (m.method === 'tools/list') {
+    if (!m.params?.cursor) return send({ jsonrpc: '2.0', id: m.id, result: { tools: [{ name: 'warmr.status' }], nextCursor: 'p2' } })
+    const tools = [{ name: 'warmr.accounts.detect' }, ...(process.env.FAKE_V400 ? [] : [{ name: 'warmr.accounts.list' }])]
+    return send({ jsonrpc: '2.0', id: m.id, result: { tools } })
+  }
+  if (m.method === 'tools/call' && process.env.FAKE_V400 && m.params.name.startsWith('warmr.accounts.')) {
+    return send({ jsonrpc: '2.0', id: m.id, result: { isError: true, content: [{ type: 'text', text: 'unknown tool: ' + m.params.name }] } })
+  }
   if (m.method === 'tools/call') {
     const data = { name: m.params.name, arguments: m.params.arguments, argv }
     if (m.params.arguments.handle === 'slow') return
@@ -112,6 +127,67 @@ try {
     assert.match(mcp.stderr, /\[fake\] SIGTERM/)
   }
   console.log('PASS exit code and SIGTERM forwarded to the local server')
+
+  // Warmr 4.0.1: the server lists warmr.accounts.list itself; the proxy adds nothing.
+  {
+    const mcp = startMcp([], { WARMR_APP_PATH: app })
+    mcp.send(initialize(1))
+    mcp.send({ jsonrpc: '2.0', id: 'l1', method: 'tools/list' })
+    mcp.send({ jsonrpc: '2.0', id: 'l2', method: 'tools/list', params: { cursor: 'p2' } })
+    await mcp.waitFor(3)
+    const byId = Object.fromEntries(mcp.frames.map(frame => [frame.id, frame]))
+    assert.deepEqual(byId.l1.result, { tools: [{ name: 'warmr.status' }], nextCursor: 'p2' })
+    assert.deepEqual(byId.l2.result.tools.map(tool => tool.name), ['warmr.accounts.detect', 'warmr.accounts.list'])
+    mcp.child.stdin.end()
+    assert.deepEqual(await mcp.exit, [0, null])
+  }
+  // Warmr 4.0.0: the proxy lists the tool on the last page and answers it through warmrctl,
+  // in full and readonly mode, both after tools/list and without one.
+  for (const readonly of [false, true]) {
+    for (const listFirst of [true, false]) {
+      const mcp = startMcp(readonly ? ['--readonly'] : [], { WARMR_APP_PATH: app, FAKE_V400: '1' })
+      mcp.send(initialize(1))
+      mcp.send({ jsonrpc: '2.0', method: 'notifications/initialized' })
+      let count = 1
+      if (listFirst) {
+        mcp.send({ jsonrpc: '2.0', id: 'l1', method: 'tools/list', params: {} })
+        mcp.send({ jsonrpc: '2.0', id: 'l2', method: 'tools/list', params: { cursor: 'p2' } })
+        count += 2
+      }
+      mcp.send({ jsonrpc: '2.0', id: 'c', method: 'tools/call', params: { name: 'warmr.accounts.list', arguments: {} } })
+      mcp.send({ jsonrpc: '2.0', id: 'other', method: 'tools/call', params: { name: 'warmr.status', arguments: {} } })
+      mcp.send({ jsonrpc: '2.0', id: 'add', method: 'tools/call', params: { name: 'warmr.accounts.add', arguments: {} } })
+      count += 3
+      await mcp.waitFor(count)
+      const byId = Object.fromEntries(mcp.frames.map(frame => [frame.id, frame]))
+      if (listFirst) {
+        assert.deepEqual(byId.l1.result, { tools: [{ name: 'warmr.status' }], nextCursor: 'p2' })
+        const tools = byId.l2.result.tools
+        assert.deepEqual(tools.map(tool => tool.name), ['warmr.accounts.detect', 'warmr.accounts.list'])
+        assert.equal(tools[1].annotations.readOnlyHint, true)
+        assert.equal(tools[1].inputSchema.type, 'object')
+      }
+      assert.equal(byId.c.jsonrpc, '2.0')
+      assert.deepEqual(byId.c.result.content.map(item => item.type), ['text'])
+      assert.deepEqual(JSON.parse(byId.c.result.content[0].text), { schema: '1.0', lists: [{ id: 'L1', name: 'Main', handles: ['@one'] }] })
+      assert.equal(byId.other.result.structuredContent.name, 'warmr.status')
+      assert.match(byId.add.result.content[0].text, /unknown tool: warmr\.accounts\.add/)
+      mcp.child.stdin.end()
+      assert.deepEqual(await mcp.exit, [0, null])
+      assert.equal(mcp.frames.length, count)
+    }
+  }
+  {
+    const mcp = startMcp([], { WARMR_APP_PATH: app, FAKE_V400: '1', FAKE_WARMRCTL_FAIL: '1' })
+    mcp.send(initialize(1))
+    mcp.send({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: 'warmr.accounts.list', arguments: {} } })
+    const [, reply] = await mcp.waitFor(2)
+    assert.equal(reply.result.isError, true)
+    assert.match(reply.result.content[0].text, /Warmr is not running/)
+    mcp.send({ jsonrpc: '2.0', id: 9, method: 'test/exit' })
+    assert.deepEqual(await mcp.exit, [7, null])
+  }
+  console.log('PASS warmr.accounts.list: native on 4.0.1; listed and answered through warmrctl on 4.0.0 (full, readonly, paginated)')
 
   // Neither app nor token: clear stderr, nothing on stdout.
   for (const args of [[], ['--local'], ['--remote']]) {
@@ -228,6 +304,15 @@ try {
   assert.equal((await cli(['accounts', 'remove'], { WARMR_APP_PATH: app })).code, 2)
   assert.equal((await cli(['accounts', 'remove', '--handle', 'a', '--handle', 'b'], { WARMR_APP_PATH: app })).code, 2)
   assert.equal((await cli(['accounts', 'remove', '--handle', 'x', '--platform', 'myspace'], { WARMR_APP_PATH: app })).code, 2)
+  const old = await cli(['accounts', 'list', '--json'], { WARMR_APP_PATH: app, FAKE_V400: '1' })
+  assert.equal(old.code, 0, old.stderr)
+  assert.deepEqual(JSON.parse(old.stdout), { schema: '1.0', lists: [{ id: 'L1', name: 'Main', handles: ['@one'] }] })
+  const oldFail = await cli(['accounts', 'list'], { WARMR_APP_PATH: app, FAKE_V400: '1', FAKE_WARMRCTL_FAIL: '1' })
+  assert.equal(oldFail.code, 1)
+  assert.match(oldFail.stderr, /Warmr is not running/)
+  const oldAdd = await cli(['accounts', 'add', '--list-id', 'L1', '--handle', 'x'], { WARMR_APP_PATH: app, FAKE_V400: '1' })
+  assert.equal(oldAdd.code, 1)
+  assert.match(oldAdd.stderr, /4\.0\.1/)
   const missing = await cli(['accounts', 'list'], {})
   assert.equal(missing.code, 3)
   assert.equal(missing.stdout, '')

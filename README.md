@@ -70,9 +70,9 @@ Follow [Your first draft](docs/getting-started.md) to choose phones, approve aut
 | `warmr clips plan` / `warmr clips schedule` | Preview and queue a draft. |
 | `warmr clips status --run-id <id>` | Check progress. |
 | `warmr call warmr.handles.list '{}'` | Call a tool directly. |
-| `warmr accounts list` | List accounts in the Warmr app on this Mac. |
-| `warmr accounts add --list-id <id> --handle <name>` | Add handles to an account list. Repeat `--handle`. |
-| `warmr accounts remove --handle <name>` | Remove a handle from TikTok, Instagram and Facebook. |
+| `warmr accounts list` | List accounts in the Warmr app on this Mac. Works with Warmr 4.0.0 and later. |
+| `warmr accounts add --list-id <id> --handle <name>` | Add handles to an account list. Repeat `--handle`. Needs Warmr 4.0.1 or later. |
+| `warmr accounts remove --handle <name>` | Remove a handle from TikTok, Instagram and Facebook. Needs Warmr 4.0.1 or later. |
 | `warmr mcp` | Run the stdio MCP server. |
 | `warmr attach` | Print attach commands for Claude Code, Codex and other clients. |
 

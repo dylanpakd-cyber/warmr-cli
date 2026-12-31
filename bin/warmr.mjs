@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { client, Failure, upload } from '../src/client.mjs'
-import { callLocal, CONNECT_URL, DOCS_URL, findApp, PACKAGE_URL, serve } from '../src/mcp.mjs'
+import { callLocal, CONNECT_URL, isUnknownTool, DOCS_URL, findApp, PACKAGE_URL, serve } from '../src/mcp.mjs'
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8')
 const tools = JSON.parse(read('src/tools.json'))
@@ -23,7 +23,7 @@ const localTools = {
       handle: { type: 'string', multiple: true, description: 'Handle to add. Repeat for more.' },
       dry_run: { type: 'boolean', description: 'Check without saving.' },
     }, required: ['list_id', 'handle'],
-    description: 'Add handles to an account list in the Warmr app on this Mac.',
+    description: 'Add handles to an account list in the Warmr app on this Mac. Needs Warmr 4.0.1 or later.',
     build: args => ({ listId: args.list_id, handles: args.handle, ...(args.dry_run ? { dryRun: true } : {}) }),
   },
   'accounts remove': {
@@ -33,7 +33,7 @@ const localTools = {
       phone: { type: 'string', description: 'Only this phone (name or ID).' },
       dry_run: { type: 'boolean', description: 'Check without saving.' },
     }, required: ['handle'],
-    description: 'Remove a handle in the Warmr app on this Mac.',
+    description: 'Remove a handle in the Warmr app on this Mac. Needs Warmr 4.0.1 or later.',
     build: args => ({ handle: args.handle, ...(args.platform ? { platform: args.platform } : {}), ...(args.phone ? { phone: args.phone } : {}), ...(args.dry_run ? { dryRun: true } : {}) }),
   },
   'accounts add-everywhere': {
@@ -145,6 +145,9 @@ async function main() {
     try { result = await callLocal(app, local.name, local.build(args), { readonly: local.readonly, ...(local.timeoutMs ? { timeoutMs: local.timeoutMs } : {}) }) }
     catch (error) { throw new Failure(error.message, 5) }
     const text = result?.content?.[0]?.text
+    if (result?.isError && !local.readonly && isUnknownTool({ result })) {
+      throw new Failure(`warmr ${action} needs Warmr 4.0.1 or later; this Warmr app does not offer ${local.name}. Update the app, or make the change in the Warmr app.`, 1)
+    }
     if (result?.isError) throw new Failure(text || 'Tool call failed.', 1)
     if (result?.structuredContent != null) return print(result.structuredContent)
     try { return print(JSON.parse(text)) } catch { return print(text ?? result) }
