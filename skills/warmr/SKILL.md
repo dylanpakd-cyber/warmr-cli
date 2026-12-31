@@ -31,8 +31,7 @@ For each target account, run these steps once per clip.
 3. Only after the PUT succeeds, call `warmr.clips.confirm` with the returned `upload_id`.
 4. Call `warmr.clips.plan` with that `upload_id`, the caption if supplied, `disposition="draft"` and the owner’s `time_zone`. Omit `scheduled_at` for the best-practice time. If the plan returns a `run_id`, check its status, report the time and stop for that account.
 5. Show the local day, time and zone.
-   - **Automatic draft.** When `automatic=true` for an approved account, call `warmr.clips.schedule` without asking again. Repeat the plan arguments and add `plan_id`. Omit both `scheduled_at` and `confirmed`.
-   - **Suggested time requiring approval.** Otherwise, wait for the owner to approve the suggested plan. After a yes, call `warmr.clips.schedule` with the same plan arguments, `plan_id` and `confirmed=true`.
+   - **Suggested time.** If `automatic=true` for an approved account, schedule without asking again. If the suggested plan still needs approval, wait for the owner’s yes. In either case, call `warmr.clips.schedule` with the same plan arguments and `plan_id`. Omit both `scheduled_at` and `confirmed`, even after a yes.
    - **Custom time.** Call `warmr.clips.plan` again with the same arguments plus `scheduled_at`. If it returns a `run_id`, follow step 4 and stop for that account. Otherwise, show the new local day, time and zone and get a fresh yes. Then call `warmr.clips.schedule` with the replanned arguments (`upload_id`, `scheduled_at`, `time_zone`, `caption` if supplied and `disposition="draft"`), the new `plan_id` and `confirmed=true`.
 
 If a schedule reply is lost or the time changes, call `warmr.clips.plan` again with the same `upload_id`. Never schedule an existing run twice. Use `warmr.clips.status` with `run_id` to check progress. Report a queued draft as queued until the phone confirms it was saved.
