@@ -36,21 +36,49 @@ const localTools = {
     description: 'Remove a handle in the Warmr app on this Mac. Needs Warmr 4.0.1 or later.',
     build: args => ({ handle: args.handle, ...(args.platform ? { platform: args.platform } : {}), ...(args.phone ? { phone: args.phone } : {}), ...(args.dry_run ? { dryRun: true } : {}) }),
   },
+  'accounts add-everywhere': {
+    name: 'warmr.accounts.add_handle_everywhere', since: '4.0.1', properties: {
+      handle: { type: 'string', description: 'Handle to add on TikTok, Instagram and Facebook.' },
+      phone: { type: 'string', description: 'Only this phone (name or ID).' },
+      dry_run: { type: 'boolean', description: 'Check without saving.' },
+    }, required: ['handle'],
+    description: 'Add one handle on TikTok, Instagram and Facebook on one phone. A handle already there is left as it is.',
+    build: args => ({ handle: args.handle, ...(args.phone ? { phone: args.phone } : {}), ...(args.dry_run ? { dryRun: true } : {}) }),
+  },
+  'accounts incubate': {
+    // Reads each profile on the phone before starting the warm-up, so allow far longer than the default.
+    name: 'warmr.accounts.incubate', since: '4.0.1', timeoutMs: 15 * 60 * 1000, properties: {
+      handle: { type: 'string', description: 'Handle to incubate.' },
+      phone: { type: 'string', description: 'Only this phone (name or ID).' },
+      platform: { type: 'string', enum: platforms, multiple: true, description: 'Only this platform. Repeat for more.' },
+      timezone: { type: 'string', description: 'Time zone of the audience, e.g. America/New_York.' },
+      facebook_name: { type: 'string', description: 'Facebook profile name, if it differs from the handle.' },
+      dry_run: { type: 'boolean', description: 'Show the plan without saving.' },
+    }, required: ['handle'],
+    description: 'Add a handle and start its warm-up. Warmr picks the account age, niche and daily warm time, and shows a summary. Can take several minutes.',
+    build: args => ({
+      handle: args.handle, ...(args.phone ? { phone: args.phone } : {}), ...(args.platform ? { platforms: [...new Set(args.platform)] } : {}),
+      ...(args.timezone ? { timezone: args.timezone } : {}), ...(args.facebook_name ? { facebookName: args.facebook_name } : {}), ...(args.dry_run ? { dryRun: true } : {}),
+    }),
+  },
 }
 const usage = ['setup', 'setup status', 'tools', ...tools.map(command), 'clips upload <file> --account-id <id>', "call <tool> '<json args>'",
-  'accounts list', 'accounts add --list-id <id> --handle <name>', 'accounts remove --handle <name>', 'mcp [--readonly] [--remote | --local]', 'attach']
+  'accounts list', 'accounts add --list-id <id> --handle <name>', 'accounts remove --handle <name>',
+  'accounts add-everywhere --handle <name> (coming in v4.0.1)', 'accounts incubate --handle <name> (coming in v4.0.1)', 'mcp [--readonly] [--remote | --local]', 'attach']
 const options = { json: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, endpoint: { type: 'string' } }
-for (const local of Object.values(localTools)) {
-  for (const [key, schema] of Object.entries(local.properties)) {
-    // --handle repeats for accounts add, so it is parsed as a list everywhere.
-    options[flag(key)] = { type: schema.type, ...(key === 'handle' ? { multiple: true } : {}) }
-  }
-}
 for (const tool of tools) {
   for (const [key, schema] of Object.entries(tool.inputSchema.properties)) {
     options[flag(key)] = { type: schema.type === 'boolean' ? 'boolean' : 'string' }
   }
 }
+for (const local of Object.values(localTools)) {
+  for (const [key, schema] of Object.entries(local.properties)) {
+    options[flag(key)] = { type: schema.type }
+  }
+}
+// A flag that repeats for one command (--handle, --platform) is parsed as a list everywhere; other commands take it once.
+const repeated = new Set(Object.values(localTools).flatMap(local => Object.keys(local.properties).filter(key => local.properties[key].multiple)))
+for (const key of repeated) options[flag(key)].multiple = true
 
 function help(tool, local, action) {
   if (local) {
@@ -58,7 +86,8 @@ function help(tool, local, action) {
       const value = schema.type === 'boolean' ? '' : ` <${schema.enum?.join('|') || schema.type}>`
       return `  --${flag(key)}${value}${local.required.includes(key) ? ' (required)' : ''} ${schema.description}`
     })
-    return [`warmr ${action}`, `${local.description} Calls ${local.name}.`, ...flags].join('\n')
+    const since = local.since ? ` Coming in Warmr v${local.since}.` : ''
+    return [`warmr ${action}`, `${local.description}${since}`, ...flags].join('\n')
   }
   if (!tool) return `warmr [--json] [--endpoint URL] <command>\n  ${usage.join('\n  ')}\nUse --help after a tool command for flags.`
   const { properties, required } = tool.inputSchema
@@ -88,21 +117,21 @@ async function main() {
   const isUpload = first === 'clips' && second === 'upload' && positionals.length === 3
   const properties = local?.properties ?? tool?.inputSchema.properties ?? (isUpload ? { account_id: { type: 'string' } } : {})
   const args = {}
-  for (const [option, value] of Object.entries(flags)) {
+  for (let [option, value] of Object.entries(flags)) {
     const key = option.replaceAll('-', '_')
     if (!Object.hasOwn(properties, key)) throw new Failure(`Unexpected --${option}.`)
     const schema = properties[key]
+    if (Array.isArray(value) && !schema.multiple) {
+      if (value.length !== 1) throw new Failure(`Use --${option} once.`)
+      value = value[0]
+    }
+    if (schema.enum && [value].flat().some(item => !schema.enum.includes(item))) throw new Failure(`Invalid --${option}.`)
     args[key] = schema.type === 'integer' ? Number(value) : value
-    if (schema.enum && !schema.enum.includes(value)) throw new Failure(`Invalid --${option}.`)
     if (schema.type === 'integer' && (!/^\d+$/.test(value) || !Number.isSafeInteger(args[key]) || args[key] < schema.minimum || args[key] > schema.maximum)) throw new Failure(`Invalid --${option}.`)
   }
   if (local) {
     for (const key of local.required) {
       if (!Object.hasOwn(args, key)) throw new Failure(`Missing --${flag(key)}.`)
-    }
-    if (Array.isArray(args.handle) && !local.properties.handle.multiple) {
-      if (args.handle.length !== 1) throw new Failure('Use --handle once.')
-      args.handle = args.handle[0]
     }
     const app = findApp()
     if (!app) {
@@ -113,7 +142,7 @@ async function main() {
       throw new Failure(`The Warmr app was not found on this Mac. Install it, or set WARMR_TOKEN and use warmr handles list. See ${DOCS_URL}`, 3)
     }
     let result
-    try { result = await callLocal(app, local.name, local.build(args), { readonly: local.readonly }) }
+    try { result = await callLocal(app, local.name, local.build(args), { readonly: local.readonly, ...(local.timeoutMs ? { timeoutMs: local.timeoutMs } : {}) }) }
     catch (error) { throw new Failure(error.message, 5) }
     const text = result?.content?.[0]?.text
     if (result?.isError && !local.readonly && isUnknownTool({ result })) {
