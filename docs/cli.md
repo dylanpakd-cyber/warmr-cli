@@ -1,6 +1,6 @@
 # CLI
 
-Run `npx -y https://github.com/dylanpakd-cyber/warmr-cli/archive/refs/heads/main.tar.gz` or, from a clone, `node bin/warmr.mjs` in place of `warmr`. Use `--help` after any tool command for its flags. For values starting with dashes, use `--caption=...`.
+Run `npx -y @warmr/cli` or, from a clone, `node bin/warmr.mjs` in place of `warmr`. Use `--help` after any tool command for its flags. For values starting with dashes, use `--caption=...`.
 
 | Command | Purpose |
 | --- | --- |
@@ -19,6 +19,8 @@ Run `npx -y https://github.com/dylanpakd-cyber/warmr-cli/archive/refs/heads/main
 | `warmr accounts list` | List accounts in the Warmr app on this Mac. Without the app and with `WARMR_TOKEN`, lists hosted accounts. Works with Warmr 4.0.0 and later. |
 | `warmr accounts add --list-id <id> --handle <name>` | Add handles to an account list. Repeat `--handle` for more. `--dry-run` checks only. Needs Warmr 4.0.1 or later. |
 | `warmr accounts remove --handle <name>` | Remove a handle. Limit with `--platform` or `--phone`. `--dry-run` checks only. Needs Warmr 4.0.1 or later. |
+| `warmr accounts add-everywhere --handle <name>` | Coming in v4.0.1. Add a handle on TikTok, Instagram and Facebook on one phone. A handle already there is left as it is. Limit with `--phone`. `--dry-run` checks only. |
+| `warmr accounts incubate --handle <name>` | Coming in v4.0.1. Add a handle and start its warm-up, with a summary of the account age, niche and daily warm time chosen. Can take several minutes. Limit with `--phone` or `--platform` (repeat for more). Set `--timezone` for the audience and `--facebook-name` if the Facebook name differs. `--dry-run` shows the plan only. |
 | `warmr mcp` | Run a stdio MCP server. See below. |
 | `warmr attach` | Print attach commands and JSON config. |
 

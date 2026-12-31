@@ -1,5 +1,5 @@
 {
-  "name": "warmr-cli",
+  "name": "@warmr/cli",
   "version": "0.1.0",
   "description": "Warmr CLI and MCP server for agents: attach Warmr to Claude Code, Codex, Grok Bot and other MCP clients.",
   "license": "MIT",

@@ -6,13 +6,15 @@ Connect an agent to Warmr, register social accounts and schedule short videos as
 
 ## Install
 
-Use Node.js 18 or newer. There are no runtime dependencies and no registry account is needed. Run the public package straight from GitHub with npx:
+Use Node.js 18 or newer. There are no runtime dependencies and no registry account is needed. Install from npm, or run it with npx:
+
+Install the CLI globally from npm with `npm i -g @warmr/cli`, then run `warmr`, or run it without installing with `npx -y @warmr/cli`.
 
 ```sh
-npx -y https://github.com/dylanpakd-cyber/warmr-cli/archive/refs/heads/main.tar.gz --help
+npx -y @warmr/cli --help
 ```
 
-From a clone, `node bin/warmr.mjs` does the same, and `npm link` adds the `warmr` shorthand used below. The package is not on npm yet.
+From a clone, `node bin/warmr.mjs` does the same, and `npm link` adds the `warmr` shorthand used below.
 
 ## Attach your agent
 
@@ -20,13 +22,13 @@ From a clone, `node bin/warmr.mjs` does the same, and `npm link` adds the `warmr
 
 ```sh
 # Claude Code
-claude mcp add --scope user warmr -- npx -y https://github.com/dylanpakd-cyber/warmr-cli/archive/refs/heads/main.tar.gz mcp
+claude mcp add --scope user warmr -- npx -y @warmr/cli mcp
 
 # Codex
-codex mcp add warmr -- npx -y https://github.com/dylanpakd-cyber/warmr-cli/archive/refs/heads/main.tar.gz mcp
+codex mcp add warmr -- npx -y @warmr/cli mcp
 
 # Check from any terminal
-npx -y https://github.com/dylanpakd-cyber/warmr-cli/archive/refs/heads/main.tar.gz accounts list
+npx -y @warmr/cli accounts list
 ```
 
 Any other MCP client takes this stdio entry:
@@ -36,7 +38,7 @@ Any other MCP client takes this stdio entry:
   "mcpServers": {
     "warmr": {
       "command": "npx",
-      "args": ["-y", "https://github.com/dylanpakd-cyber/warmr-cli/archive/refs/heads/main.tar.gz", "mcp"]
+      "args": ["-y", "@warmr/cli", "mcp"]
     }
   }
 }

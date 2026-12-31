@@ -14,17 +14,17 @@ Paste the prompt below into Claude Code on the Mac where Warmr is installed. It 
 ```text
 I'm setting up Warmr, my own app on my Mac, to connect with Claude Code. Node.js 18+ is installed and the Warmr Mac app is open.
 
-This uses the public, MIT-licensed `warmr-cli` package from https://github.com/dylanpakd-cyber/warmr-cli (setup docs: https://docs.warmr.so/agents/connect). The connection uses the full Warmr tool set with changes enabled; Warmr still applies its own permissions.
+This uses the public, MIT-licensed `@warmr/cli` npm package, with source at https://github.com/dylanpakd-cyber/warmr-cli (setup docs: https://docs.warmr.so/agents/connect). The connection uses the full Warmr tool set with changes enabled; Warmr still applies its own permissions.
 
 Please follow these steps:
 
 1. Check existing MCP servers first (for example, `claude mcp list`). If a server named `warmr` already exists, don't overwrite it—verify the existing setup or tell me what's configured.
 2. Otherwise, add Warmr at user scope with:
-   claude mcp add --scope user warmr -- npx -y https://github.com/dylanpakd-cyber/warmr-cli/archive/refs/heads/main.tar.gz mcp
+   claude mcp add --scope user warmr -- npx -y @warmr/cli mcp
    (If I ever want the hosted HTTP MCP instead, the endpoint is `https://app.warmr.so/api/mcp` with an optional `Authorization: Bearer` token created at https://app.warmr.so/connect-agent.)
 3. Verify the connection by calling `warmr.accounts.list` (over hosted HTTP, `warmr.handles.list`) and tell me what you see.
 4. If this session can't see newly added MCP tools until a reload, verify with the CLI check:
-   npx -y https://github.com/dylanpakd-cyber/warmr-cli/archive/refs/heads/main.tar.gz accounts list
+   npx -y @warmr/cli accounts list
    and tell me to reload Claude Code so the MCP tools appear.
 ```
 
@@ -35,17 +35,17 @@ Paste the prompt below into Codex on the Mac where Warmr is installed. It adds t
 ```text
 I'm setting up Warmr, my own app on my Mac, to connect with Codex. Node.js 18+ is installed and the Warmr Mac app is open.
 
-This uses the public, MIT-licensed `warmr-cli` package from https://github.com/dylanpakd-cyber/warmr-cli (setup docs: https://docs.warmr.so/agents/connect). The connection uses the full Warmr tool set with changes enabled; Warmr still applies its own permissions.
+This uses the public, MIT-licensed `@warmr/cli` npm package, with source at https://github.com/dylanpakd-cyber/warmr-cli (setup docs: https://docs.warmr.so/agents/connect). The connection uses the full Warmr tool set with changes enabled; Warmr still applies its own permissions.
 
 Please follow these steps:
 
 1. Check existing MCP servers first (for example, `codex mcp list`). If a server named `warmr` already exists, don't overwrite it—verify the existing setup or tell me what's configured.
 2. Otherwise, add Warmr with:
-   codex mcp add warmr -- npx -y https://github.com/dylanpakd-cyber/warmr-cli/archive/refs/heads/main.tar.gz mcp
+   codex mcp add warmr -- npx -y @warmr/cli mcp
    (If I prefer the hosted HTTP MCP instead, the endpoint is `https://app.warmr.so/api/mcp` with an optional `Authorization: Bearer` token created at https://app.warmr.so/connect-agent.)
 3. Verify the connection by calling `warmr.accounts.list` (over hosted HTTP, `warmr.handles.list`) and tell me what you see.
 4. If this session can't see newly added MCP tools until a reload, verify with the CLI check:
-   npx -y https://github.com/dylanpakd-cyber/warmr-cli/archive/refs/heads/main.tar.gz accounts list
+   npx -y @warmr/cli accounts list
    and tell me to reload Codex so the MCP tools appear.
 ```
 
@@ -56,14 +56,14 @@ Paste the prompt below into Grok Bot. Grok Bot runs the commands on your Mac thr
 ```text
 I'm setting up Warmr, my own app on my Mac, so you can work with it. Node.js 18+ is installed and the Warmr Mac app is open.
 
-This setup uses the public, MIT-licensed `warmr-cli` package from https://github.com/dylanpakd-cyber/warmr-cli (setup docs: https://docs.warmr.so/agents/connect). The connection exposes the full Warmr tool set with changes enabled; Warmr still applies its own permissions.
+This setup uses the public, MIT-licensed `@warmr/cli` npm package, with source at https://github.com/dylanpakd-cyber/warmr-cli (setup docs: https://docs.warmr.so/agents/connect). The connection exposes the full Warmr tool set with changes enabled; Warmr still applies its own permissions.
 
 Please set this up using either option below:
 
 1. Local Mac CLI (preferred if you have local computer execution):
    - First check whether `warmr` is already installed (`which warmr`). If it already exists, don't overwrite it—verify the existing installation or let me know.
    - Otherwise, install it globally with:
-     npm install -g https://github.com/dylanpakd-cyber/warmr-cli/archive/refs/heads/main.tar.gz
+     npm i -g @warmr/cli
    - After installing, you can run commands with the `warmr` CLI directly.
 
 2. Custom remote MCP connector (alternative):
@@ -73,7 +73,7 @@ Please set this up using either option below:
 To verify when done:
 - Call `warmr.accounts.list` (over the hosted connector, `warmr.handles.list`) if using MCP, or run `warmr accounts list` if using the CLI, and tell me what you see.
 - If you added a remote MCP connector and this chat can't see newly added MCP tools until reload, verify with:
-  npx -y https://github.com/dylanpakd-cyber/warmr-cli/archive/refs/heads/main.tar.gz accounts list
+  npx -y @warmr/cli accounts list
   and let me know to reload so the MCP tools become available.
 ```
 
@@ -84,7 +84,7 @@ Paste the prompt below into any agent that can edit its own MCP settings or run 
 ```text
 I'm setting up Warmr, my own app on my Mac, as an MCP server in this client. For local stdio setup, Node.js 18+ is installed and the Warmr Mac app is open.
 
-This uses the public, MIT-licensed `warmr-cli` package from https://github.com/dylanpakd-cyber/warmr-cli (setup docs: https://docs.warmr.so/agents/connect). The connection uses the full Warmr tool set with changes enabled; Warmr still applies its own permissions.
+This uses the public, MIT-licensed `@warmr/cli` npm package, with source at https://github.com/dylanpakd-cyber/warmr-cli (setup docs: https://docs.warmr.so/agents/connect). The connection uses the full Warmr tool set with changes enabled; Warmr still applies its own permissions.
 
 Please follow these steps:
 
@@ -92,14 +92,14 @@ Please follow these steps:
 2. Otherwise, configure a server named `warmr`. Use local stdio by default if this client supports command servers; use hosted HTTP only if this client supports URL servers exclusively:
    - Local stdio:
      - Command: `npx`
-     - Args: `["-y", "https://github.com/dylanpakd-cyber/warmr-cli/archive/refs/heads/main.tar.gz", "mcp"]`
+     - Args: `["-y", "@warmr/cli", "mcp"]`
      - Full command:
-       npx -y https://github.com/dylanpakd-cyber/warmr-cli/archive/refs/heads/main.tar.gz mcp
+       npx -y @warmr/cli mcp
    - Or hosted HTTP MCP:
      - URL: `https://app.warmr.so/api/mcp`
      - Optional header: `Authorization: Bearer <token>` (if needed, ask me for a connector token from https://app.warmr.so/connect-agent).
 3. Verify the connection by calling `warmr.accounts.list` (over hosted HTTP, `warmr.handles.list`) and tell me what you see.
 4. If this chat can't see newly added MCP tools until a reload, verify with the CLI check:
-   npx -y https://github.com/dylanpakd-cyber/warmr-cli/archive/refs/heads/main.tar.gz accounts list
+   npx -y @warmr/cli accounts list
    and let me know to reload the client so the MCP tools load.
 ```
