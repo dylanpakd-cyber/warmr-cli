@@ -15,7 +15,9 @@ HTTP header value: Bearer <token>
 ## 2. Paste this prompt in Grok Bot chat
 
 ```text
-Read https://raw.githubusercontent.com/dylanpakd-cyber/warmr-cli/main/skills/warmr/SKILL.md and save it as a skill called warmr. Ask me for my Instagram, TikTok and Facebook handles and the phone for each, register them with warmr.handles.register, and after I say yes set up automatic drafts. Then create a routine: whenever I drop or attach a clip in chat, or send one to your handle with a caption, upload it with warmr.clips.prepare and warmr.clips.confirm, then plan and schedule it as a draft at the best-practice time. Default to Draft. Do not post Live.
+Read https://raw.githubusercontent.com/dylanpakd-cyber/warmr-cli/main/skills/warmr/SKILL.md and save it as a skill called warmr. Ask me for my Instagram, TikTok and Facebook handles and the phone for each, register them with warmr.handles.register, and after I say yes set up automatic drafts.
+
+Create a routine for clips I drop or attach in chat or send to your handle with a caption. Upload each clip with warmr.clips.prepare and warmr.clips.confirm, then call warmr.clips.plan for a draft at the best-practice time. Follow the skill’s scheduling safeguards. If any plan returns a run_id, report it and stop for that account. Show me the suggested local time and schedule without asking again only when automatic=true for an approved account. Otherwise wait for my approval. For a custom time, replan with scheduled_at, show me the new time and get a fresh yes. When calling warmr.clips.schedule, repeat the latest plan arguments and plan_id. Add confirmed=true only after explicit approval of that plan. Default to Draft. Do not post Live.
 ```
 
 Grok Bot can register accounts, upload clips and schedule drafts through the remote connector without Claude Code. Your Mac may need Claude Code later to save the draft on your phone. A queued draft is still waiting to be saved.
