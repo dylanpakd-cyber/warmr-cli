@@ -16,7 +16,7 @@ To use the `warmr` shorthand below, run `npm link` in the clone. Once the reposi
 
 ## Connect your agent
 
-[Create a connector](docs/auth.md) and set `WARMR_TOKEN`. **Set up [Claude Code](clients/claude-code.md) first.** Then connect [Codex](clients/codex.md), [Grok Bot](clients/grok-bot.md), [Cursor](clients/cursor.md) or [another MCP client](clients/other.md) to the same endpoint.
+[Create a connector](docs/auth.md) and set `WARMR_TOKEN`. [Grok Bot](clients/grok-bot.md) can use the remote clip MCP without Claude Code. Your Mac may need [Claude Code](clients/claude-code.md) later to save a draft on the phone. [Codex](clients/codex.md), [Cursor](clients/cursor.md) and [other MCP clients](clients/other.md) use the same endpoint.
 
 Once the repository is public, install the [Warmr skill](skills/warmr/SKILL.md) globally:
 
