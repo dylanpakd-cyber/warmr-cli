@@ -25,3 +25,7 @@ Start with `initialize` (protocol `2025-11-25`). Use `ping` to check availabilit
 | `warmr.clips.status` | Check a run. |
 
 Between prepare and confirm, PUT the exact MP4 or MOV bytes to the private URL with the returned content type. Do not log the URL or attach credentials. See the [tool reference](../skills/warmr/reference.md) and [OpenAPI](../openapi/warmr-mcp.openapi.yaml).
+
+## Stdio
+
+Clients that start a local command can run `npx -y https://github.com/dylanpakd-cyber/warmr-cli/archive/refs/heads/main.tar.gz mcp`. It connects to the Warmr app on your Mac, or to this endpoint when `WARMR_TOKEN` is set and the app isn't installed. See the [CLI guide](cli.md#warmr-mcp) and [setup prompts](../clients/setup-prompts.md).
