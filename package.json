@@ -1,6 +1,6 @@
 {
   "name": "@warmr/cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Warmr CLI and MCP server for agents: attach Warmr to Claude Code, Codex, Grok Bot and other MCP clients.",
   "license": "MIT",
   "type": "module",
@@ -31,6 +31,6 @@
     "openapi"
   ],
   "scripts": {
-    "test": "node scripts/check.mjs && node scripts/mcp-check.mjs"
+    "test": "node scripts/check.mjs && node scripts/mcp-check.mjs && node scripts/commands-check.mjs"
   }
 }

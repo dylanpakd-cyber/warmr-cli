@@ -1,8 +1,8 @@
 # Warmr CLI
 
-Connect an agent to Warmr, register social accounts and schedule short videos as drafts. The cloud commands use the same seven remote MCP tools as your agent. The `accounts` commands and `warmr mcp` also work with the Warmr app on your Mac.
+Connect an agent to Warmr and let it run every Warmr service from chat: accounts, warm-ups, clips and Cloud Drop, the posting schedule, phones, Mac permissions, proxies, Autopilot and settings. On the Mac where the Warmr app is installed, every Warmr MCP tool has a matching `warmr <noun> <verb>` command. The cloud commands use the same seven remote MCP tools as your agent.
 
-**Draft is the default.** Agent connectors cannot post Live today. Live per post is coming with v4.0.0 and will require an explicit owner request.
+**Draft is the default.** On the Mac, `clips drop` and `schedule post` post live only with `--post-now`, which agents use only when the owner asks for that post. The hosted connector saves drafts only.
 
 ## Install
 
@@ -46,7 +46,7 @@ Any other MCP client takes this stdio entry:
 
 Clients that only support remote servers can use the hosted connector at `https://app.warmr.so/api/mcp` with a token from [Connect agent](https://app.warmr.so/connect-agent). `warmr attach` prints all of these.
 
-**Copy-ready prompts.** [Setup prompts](clients/setup-prompts.md) for [Claude Code](clients/setup/claude-code.md), [Codex](clients/setup/codex.md), [Grok Bot](clients/setup/grok-bot.md) and [any MCP client](clients/setup/general.md) ask your agent to attach Warmr and list your accounts. The full guide is at https://docs.warmr.so/agents/connect.
+**Copy-ready prompts.** [Setup prompts](clients/setup-prompts.md) for [Claude Code](clients/setup/claude-code.md), [Codex](clients/setup/codex.md), [Grok Bot](clients/setup/grok-bot.md) and [any MCP client](clients/setup/general.md) ask your agent to attach Warmr, walk you through the permissions Warmr needs, and list your accounts. The full guide is at https://docs.warmr.so/agents/connect.
 
 ### Hosted connector settings
 
@@ -73,12 +73,19 @@ Follow [Your first draft](docs/getting-started.md) to choose phones, approve aut
 | `warmr clips status --run-id <id>` | Check progress. |
 | `warmr call warmr.handles.list '{}'` | Call a tool directly. |
 | `warmr accounts list` | List accounts in the Warmr app on this Mac. Works with Warmr 4.0.0 and later. |
-| `warmr accounts add --list-id <id> --handle <name>` | Add handles to an account list. Repeat `--handle`. Needs Warmr 4.0.1 or later. |
-| `warmr accounts remove --handle <name>` | Remove a handle from TikTok, Instagram and Facebook. Needs Warmr 4.0.1 or later. |
+| `warmr accounts add-everywhere` / `incubate` / `add` / `remove` | Add a handle everywhere, start its warm-up, or change account lists. |
+| `warmr warmup list` / `status` / `start` / `stop` / `pause` / `resume` / `reset` / `schedule` | Run and time warm-ups. |
+| `warmr routines list` / `update` / `run` / `stop` | Set when each phone warms its accounts. |
+| `warmr clips drop` / `warmr clips status` | Put a video on one, several or all accounts, and follow it. |
+| `warmr schedule list` / `import` / `template` / `edit` / `retry` / `cancel` | Manage the posting schedule. |
+| `warmr phones status` | See each phone, whether it is connected, and its accounts. |
+| `warmr permissions status` / `allow` | See and approve the Mac permissions Warmr needs. |
+| `warmr proxies list` / `create` / `update` / `delete` / `assign` / `unassign` | Manage proxies and put phones on them. |
+| `warmr autopilot` / `settings` / `templates` / `runs` / `app navigate` / `status` | Autopilot, settings, templates, runs and the Warmr window. |
 | `warmr mcp` | Run the stdio MCP server. |
 | `warmr attach` | Print attach commands for Claude Code, Codex and other clients. |
 
-See the [CLI guide](docs/cli.md) or run `warmr --help`.
+Run `warmr help` for every command grouped by noun, or see the [CLI guide](docs/cli.md). Commands added in 4.0.1 tell you plainly when the Warmr app needs updating.
 
 ## MCP tools
 

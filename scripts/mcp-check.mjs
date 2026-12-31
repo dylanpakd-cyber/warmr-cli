@@ -334,15 +334,16 @@ try {
   assert.equal((await cli(['handles', 'register', '--platform', 'tiktok', '--platform', 'instagram', '--username', 'a', '--phone-id', 'p'], {})).code, 2)
   for (const name of ['add-everywhere', 'incubate']) {
     const shown = await cli(['accounts', name, '--help'], {})
-    assert.match(shown.stdout, /Coming in Warmr v4\.0\.1\./)
+    assert.match(shown.stdout, /Needs Warmr 4\.0\.1 or later\./)
     assert.doesNotMatch(shown.stdout, /warmr\.accounts\.|warmrctl|Claude|MCP|dryRun/)
   }
-  assert.match((await cli(['--help'], {})).stdout, /accounts incubate --handle <name> \(coming in v4\.0\.1\)/)
+  assert.match((await cli(['--help'], {})).stdout, /warmr accounts incubate --handle <handle>/)
   const docs = readFileSync('docs/cli.md', 'utf8')
-  for (const row of ['`warmr accounts add-everywhere --handle <name>` | Coming in v4.0.1.', '`warmr accounts incubate --handle <name>` | Coming in v4.0.1.']) assert.ok(docs.includes(row), row)
+  for (const row of ['`warmr accounts add-everywhere --handle <handle>`', '`warmr accounts incubate --handle <handle>`']) assert.ok(docs.includes(row), row)
   assert.doesNotMatch(docs, /add_handle_everywhere|accounts\.incubate/)
   // Incubation gets a long timeout; callLocal honours it.
-  assert.match(readFileSync(bin, 'utf8'), /name: 'warmr\.accounts\.incubate'[^\n]*timeoutMs: 15 \* 60 \* 1000/)
+  const { COMMANDS } = await import('../src/commands.mjs')
+  assert.equal(COMMANDS['accounts incubate'].timeoutMs, 15 * 60 * 1000)
   const { callLocal } = await import('../src/mcp.mjs')
   await assert.rejects(callLocal(app, 'test.slow', { handle: 'slow' }, { timeoutMs: 300 }), /did not answer in time/)
   console.log('PASS accounts add-everywhere and incubate (v4.0.1): arguments, validation, help, docs, long timeout')
