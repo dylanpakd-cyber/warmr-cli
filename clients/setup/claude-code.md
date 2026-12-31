@@ -5,7 +5,7 @@ Paste the prompt below into Claude Code on the Mac where Warmr is installed. It 
 ```text
 I'm setting up Warmr, my own app on my Mac, to connect with Claude Code. Node.js 18+ is installed and the Warmr Mac app is open.
 
-This uses the public, MIT-licensed `@warmr/cli` npm package from https://github.com/dylanpakd-cyber/warmr-cli (setup docs: https://docs.warmr.so/agents/connect). The connection uses the full Warmr tool set with changes enabled; Warmr still applies its own permissions.
+This uses the public, MIT-licensed `@warmr/cli` npm package, with source at https://github.com/dylanpakd-cyber/warmr-cli (setup docs: https://docs.warmr.so/agents/connect). The connection uses the full Warmr tool set with changes enabled; Warmr still applies its own permissions.
 
 Please follow these steps:
 

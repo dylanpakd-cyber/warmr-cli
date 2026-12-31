@@ -14,7 +14,7 @@ Paste the prompt below into Claude Code on the Mac where Warmr is installed. It 
 ```text
 I'm setting up Warmr, my own app on my Mac, to connect with Claude Code. Node.js 18+ is installed and the Warmr Mac app is open.
 
-This uses the public, MIT-licensed `@warmr/cli` npm package from https://github.com/dylanpakd-cyber/warmr-cli (setup docs: https://docs.warmr.so/agents/connect). The connection uses the full Warmr tool set with changes enabled; Warmr still applies its own permissions.
+This uses the public, MIT-licensed `@warmr/cli` npm package, with source at https://github.com/dylanpakd-cyber/warmr-cli (setup docs: https://docs.warmr.so/agents/connect). The connection uses the full Warmr tool set with changes enabled; Warmr still applies its own permissions.
 
 Please follow these steps:
 
@@ -35,7 +35,7 @@ Paste the prompt below into Codex on the Mac where Warmr is installed. It adds t
 ```text
 I'm setting up Warmr, my own app on my Mac, to connect with Codex. Node.js 18+ is installed and the Warmr Mac app is open.
 
-This uses the public, MIT-licensed `@warmr/cli` npm package from https://github.com/dylanpakd-cyber/warmr-cli (setup docs: https://docs.warmr.so/agents/connect). The connection uses the full Warmr tool set with changes enabled; Warmr still applies its own permissions.
+This uses the public, MIT-licensed `@warmr/cli` npm package, with source at https://github.com/dylanpakd-cyber/warmr-cli (setup docs: https://docs.warmr.so/agents/connect). The connection uses the full Warmr tool set with changes enabled; Warmr still applies its own permissions.
 
 Please follow these steps:
 
@@ -56,7 +56,7 @@ Paste the prompt below into Grok Bot. Grok Bot runs the commands on your Mac thr
 ```text
 I'm setting up Warmr, my own app on my Mac, so you can work with it. Node.js 18+ is installed and the Warmr Mac app is open.
 
-This setup uses the public, MIT-licensed `@warmr/cli` npm package from https://github.com/dylanpakd-cyber/warmr-cli (setup docs: https://docs.warmr.so/agents/connect). The connection exposes the full Warmr tool set with changes enabled; Warmr still applies its own permissions.
+This setup uses the public, MIT-licensed `@warmr/cli` npm package, with source at https://github.com/dylanpakd-cyber/warmr-cli (setup docs: https://docs.warmr.so/agents/connect). The connection exposes the full Warmr tool set with changes enabled; Warmr still applies its own permissions.
 
 Please set this up using either option below:
 
@@ -84,7 +84,7 @@ Paste the prompt below into any agent that can edit its own MCP settings or run 
 ```text
 I'm setting up Warmr, my own app on my Mac, as an MCP server in this client. For local stdio setup, Node.js 18+ is installed and the Warmr Mac app is open.
 
-This uses the public, MIT-licensed `@warmr/cli` npm package from https://github.com/dylanpakd-cyber/warmr-cli (setup docs: https://docs.warmr.so/agents/connect). The connection uses the full Warmr tool set with changes enabled; Warmr still applies its own permissions.
+This uses the public, MIT-licensed `@warmr/cli` npm package, with source at https://github.com/dylanpakd-cyber/warmr-cli (setup docs: https://docs.warmr.so/agents/connect). The connection uses the full Warmr tool set with changes enabled; Warmr still applies its own permissions.
 
 Please follow these steps:
 

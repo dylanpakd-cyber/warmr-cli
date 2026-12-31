@@ -5,7 +5,7 @@ Paste the prompt below into Grok Bot. Grok Bot runs the commands on your Mac thr
 ```text
 I'm setting up Warmr, my own app on my Mac, so you can work with it. Node.js 18+ is installed and the Warmr Mac app is open.
 
-This setup uses the public, MIT-licensed `@warmr/cli` npm package from https://github.com/dylanpakd-cyber/warmr-cli (setup docs: https://docs.warmr.so/agents/connect). The connection exposes the full Warmr tool set with changes enabled; Warmr still applies its own permissions.
+This setup uses the public, MIT-licensed `@warmr/cli` npm package, with source at https://github.com/dylanpakd-cyber/warmr-cli (setup docs: https://docs.warmr.so/agents/connect). The connection exposes the full Warmr tool set with changes enabled; Warmr still applies its own permissions.
 
 Please set this up using either option below:
 
