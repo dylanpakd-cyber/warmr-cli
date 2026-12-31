@@ -11,7 +11,7 @@ import { createInterface } from 'node:readline'
 export const DOCS_URL = 'https://docs.warmr.so/agents/connect'
 export const CONNECT_URL = 'https://app.warmr.so/connect-agent'
 export const DEFAULT_ENDPOINT = 'https://app.warmr.so/api/mcp'
-export const PACKAGE_URL = 'https://github.com/dylanpakd-cyber/warmr-cli/archive/refs/heads/main.tar.gz'
+export const PACKAGE_URL = '@warmr/cli'
 const SERVER = 'Contents/Resources/AgentMCP/warmr-mcp/warmr-mcp.mjs'
 const WARMRCTL = 'Contents/MacOS/warmrctl'
 

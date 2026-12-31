@@ -1,6 +1,6 @@
 # CLI
 
-Run `npx -y https://github.com/dylanpakd-cyber/warmr-cli/archive/refs/heads/main.tar.gz` or, from a clone, `node bin/warmr.mjs` in place of `warmr`. Use `--help` after any tool command for its flags. For values starting with dashes, use `--caption=...`.
+Run `npx -y @warmr/cli` or, from a clone, `node bin/warmr.mjs` in place of `warmr`. Use `--help` after any tool command for its flags. For values starting with dashes, use `--caption=...`.
 
 | Command | Purpose |
 | --- | --- |

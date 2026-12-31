@@ -319,12 +319,12 @@ try {
   console.log('PASS accounts list, add and remove through the local app; errors and exit codes')
 
   const attach = await cli(['attach'], {})
-  assert.match(attach.stdout, /claude mcp add --scope user warmr -- npx -y https:\/\/github\.com\/dylanpakd-cyber\/warmr-cli\/archive\/refs\/heads\/main\.tar\.gz mcp/)
+  assert.ok(attach.stdout.includes('claude mcp add --scope user warmr -- npx -y @warmr/cli mcp'))
   assert.match(attach.stdout, /codex mcp add warmr -- npx -y \S+ mcp/)
   console.log('PASS attach prints client commands')
 
   // Customer-facing setup prompts.
-  const url = 'https://github.com/dylanpakd-cyber/warmr-cli/archive/refs/heads/main.tar.gz'
+  const url = '@warmr/cli'
   const combined = readFileSync('clients/setup-prompts.md', 'utf8')
   const readme = readFileSync('README.md', 'utf8')
   const banned = /phone farm|shadowban|scheduler|ignore (all |any )?(previous|prior)|AgentMCP|\/Applications|Contents\/|warmrctl|--allow-mutations|urgent|immediately|\bocr\b|screenshot|\bgpt|claude-(opus|sonnet|haiku)|youtube|linkedin|twitter/i
@@ -341,7 +341,7 @@ try {
   }
   assert.match(readFileSync('clients/setup/claude-code.md', 'utf8'), new RegExp(`claude mcp add --scope user warmr -- npx -y ${url.replaceAll('.', '\\.')} mcp`))
   assert.match(readFileSync('clients/setup/codex.md', 'utf8'), new RegExp(`codex mcp add warmr -- npx -y ${url.replaceAll('.', '\\.')} mcp`))
-  for (const needle of ['npm install -g', 'https://app.warmr.so/api/mcp', 'https://app.warmr.so/connect-agent']) assert.ok(readFileSync('clients/setup/grok-bot.md', 'utf8').includes(needle), needle)
+  for (const needle of ['npm i -g', 'https://app.warmr.so/api/mcp', 'https://app.warmr.so/connect-agent']) assert.ok(readFileSync('clients/setup/grok-bot.md', 'utf8').includes(needle), needle)
   for (const needle of ['npx', url, 'https://app.warmr.so/api/mcp']) assert.ok(readFileSync('clients/setup/general.md', 'utf8').includes(needle), needle)
   assert.doesNotMatch(combined + readme, banned)
   assert.doesNotMatch(readme, /once the repository is public/i)
