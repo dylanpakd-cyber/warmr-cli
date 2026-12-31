@@ -1,0 +1,10 @@
+{
+  "name": "warmr-cli",
+  "version": "0.1.0",
+  "license": "MIT",
+  "type": "module",
+  "bin": { "warmr": "bin/warmr.mjs" },
+  "engines": { "node": ">=18" },
+  "files": ["bin", "src", "clients", "skills", "docs", "openapi"],
+  "scripts": { "test": "node scripts/check.mjs" }
+}

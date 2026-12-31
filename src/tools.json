@@ -1,0 +1,221 @@
+[
+  {
+    "name": "warmr.handles.list",
+    "description": "List the owner’s handles and available phones. Ask for Instagram and TikTok handles, Facebook profile names and their phones. A saved name does not prove a login.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "mutating": false
+  },
+  {
+    "name": "warmr.handles.register",
+    "description": "Register an owner-supplied handle on the chosen phone. With one onboarding yes for automatic drafts at suggested times, set draft_delay_minutes=5 and confirmed=true. Use 0 to disable. Never infer consent or phone.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "platform": {
+          "type": "string",
+          "enum": [
+            "instagram",
+            "tiktok",
+            "facebook"
+          ]
+        },
+        "username": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65
+        },
+        "phone_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "draft_delay_minutes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1440,
+          "description": "Legacy field. 5–1440 enables automatic drafts at platform times, 0 disables. The number no longer sets a delay."
+        },
+        "confirmed": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "required": [
+        "platform",
+        "username",
+        "phone_id"
+      ],
+      "additionalProperties": false
+    },
+    "mutating": true
+  },
+  {
+    "name": "warmr.clips.prepare",
+    "description": "Prepare a single MP4 or MOV for a listed account. PUT only those bytes to the private put_url with the returned content_type, no other credentials. Never print the URL. Then confirm.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "account_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "filename": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "checksum_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      },
+      "required": [
+        "account_id",
+        "filename",
+        "size_bytes",
+        "checksum_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "mutating": true
+  },
+  {
+    "name": "warmr.clips.confirm",
+    "description": "After a successful PUT, verify and register the uploaded clip. This does not schedule it.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "upload_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "upload_id"
+      ],
+      "additionalProperties": false
+    },
+    "mutating": true
+  },
+  {
+    "name": "warmr.clips.plan",
+    "description": "Plan a confirmed upload. If run_id is returned, report its status and time and stop. Otherwise omit scheduled_at for a suggested local time after onboarding. Show the day and time. Only automatic=true permits scheduling without asking again. A custom time needs a fresh yes.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "upload_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "scheduled_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Future RFC3339 time with timezone."
+        },
+        "time_zone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "IANA zone for suggested times, e.g. America/Los_Angeles. Defaults to America/New_York. Repeat on schedule."
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 2200,
+          "default": ""
+        },
+        "disposition": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "post_now"
+          ],
+          "default": "draft",
+          "description": "Only ask for post_now on an explicit owner request. Account consent is also required."
+        }
+      },
+      "required": [
+        "upload_id"
+      ],
+      "additionalProperties": false
+    },
+    "mutating": false
+  },
+  {
+    "name": "warmr.clips.schedule",
+    "description": "Repeat the original arguments and plan_id, including time_zone when set. For an automatic draft omit scheduled_at and confirmed. Set confirmed=true only after the owner approves a custom plan. If the reply is lost or the time changes, check clips.plan with the same upload_id. Never reschedule an existing run.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "upload_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "scheduled_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Future RFC3339 time with timezone."
+        },
+        "time_zone": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "IANA zone for suggested times, e.g. America/Los_Angeles. Defaults to America/New_York. Repeat on schedule."
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 2200,
+          "default": ""
+        },
+        "disposition": {
+          "type": "string",
+          "enum": [
+            "draft",
+            "post_now"
+          ],
+          "default": "draft",
+          "description": "Only ask for post_now on an explicit owner request. Account consent is also required."
+        },
+        "plan_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "confirmed": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "required": [
+        "upload_id",
+        "plan_id"
+      ],
+      "additionalProperties": false
+    },
+    "mutating": true
+  },
+  {
+    "name": "warmr.clips.status",
+    "description": "Read the queued draft run by run_id. Queued is not proof that a phone saved the draft.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "required": [
+        "run_id"
+      ],
+      "additionalProperties": false
+    },
+    "mutating": false
+  }
+]
