@@ -2,7 +2,7 @@
 // It either runs the MCP server bundled in the Warmr Mac app, or bridges stdio
 // to the hosted HTTP MCP endpoint. In this mode stdout carries only JSON-RPC
 // frames. Every human-readable message goes to stderr.
-import { spawn } from 'node:child_process'
+import { execFile, spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -73,19 +73,109 @@ export async function serve(argv, env = process.env) {
     `Setup guide: ${DOCS_URL}`, 3)
 }
 
+// Warmr 4.0.0 ships a bundled MCP server without warmr.accounts.list (4.0.1 has
+// it). The bundled warmrctl answers `accounts list --json` on both, so the
+// proxy below adds the tool to tools/list when the server lacks it and answers
+// calls the server rejects as unknown. Every other frame passes through as is.
+export const ACCOUNTS_LIST = 'warmr.accounts.list'
+export const ACCOUNTS_LIST_TOOL = {
+  name: ACCOUNTS_LIST,
+  description: 'List the account lists in the Warmr app on this Mac (read-only).',
+  inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+  annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+}
+
+// True when a tools/call reply means the server does not know the tool.
+export function isUnknownTool(reply) {
+  const text = reply?.error?.message ?? (reply?.result?.isError ? reply.result.content?.map(item => item?.text ?? '').join(' ') : null)
+  if (text == null) return false
+  return /unknown[ _]tool|tool not found|no such tool|not a known tool/i.test(text) ||
+    ((reply.error?.code === -32601 || reply.error?.code === -32602) && text.includes(ACCOUNTS_LIST))
+}
+
+// Runs `warmrctl accounts list --json` and returns an MCP tools/call result.
+export function accountsListFallback(app, { timeoutMs = 60000 } = {}) {
+  return new Promise(resolve => {
+    execFile(join(app, WARMRCTL), ['accounts', 'list', '--json'], { timeout: timeoutMs, maxBuffer: 32 * 1024 * 1024 }, (error, stdout, stderr) => {
+      const failed = text => resolve({ isError: true, content: [{ type: 'text', text }] })
+      let envelope
+      try { envelope = JSON.parse(stdout) } catch {
+        const detail = String(stderr || error?.message || 'no output').trim().slice(-2000)
+        return failed(`warmrctl accounts list failed: ${detail}`)
+      }
+      if (envelope?.error) return failed(envelope.error.message || JSON.stringify(envelope.error))
+      const data = envelope && typeof envelope === 'object' && 'result' in envelope && 'jsonrpc' in envelope ? envelope.result : envelope
+      if (error && data == null) return failed(`warmrctl accounts list failed (${error.code ?? error.message}).`)
+      resolve({ content: [{ type: 'text', text: JSON.stringify(data) }] })
+    })
+  })
+}
+
 function runLocal(app, options) {
   const [command, args] = localCommand(app, options)
-  const child = spawn(command, args, { stdio: 'inherit' })
+  const child = spawn(command, args, { stdio: ['pipe', 'pipe', 'inherit'] })
   const signals = ['SIGINT', 'SIGTERM', 'SIGHUP']
   const forward = signal => { if (child.exitCode === null && child.signalCode === null) child.kill(signal) }
   for (const signal of signals) process.on(signal, forward)
+  const out = line => process.stdout.write(`${line}\n`)
+  const key = id => JSON.stringify(id)
+  const listing = new Set() // ids of tools/list requests
+  const calls = new Set() // ids of tools/call warmr.accounts.list requests
+  const pending = new Set()
+  let native = null // whether the server lists warmr.accounts.list (null: unknown)
+  const answer = id => {
+    const task = accountsListFallback(app).then(result => out(JSON.stringify({ jsonrpc: '2.0', id, result })))
+    pending.add(task)
+    task.finally(() => pending.delete(task))
+  }
+
+  process.stdout.on('error', () => {})
+  child.stdin.on('error', () => {})
+  const input = createInterface({ input: process.stdin, crlfDelay: Infinity })
+  input.on('line', line => {
+    let message
+    try { message = JSON.parse(line) } catch {}
+    if (message && typeof message === 'object' && !Array.isArray(message) && message.id !== undefined && message.id !== null) {
+      if (message.method === 'tools/list') listing.add(key(message.id))
+      if (message.method === 'tools/call' && message.params?.name === ACCOUNTS_LIST) {
+        if (native === false) return answer(message.id)
+        calls.add(key(message.id))
+      }
+    }
+    child.stdin.write(`${line}\n`)
+  })
+  input.on('close', () => child.stdin.end())
+
+  createInterface({ input: child.stdout, crlfDelay: Infinity }).on('line', line => {
+    let reply
+    try { reply = JSON.parse(line) } catch {}
+    const id = reply && typeof reply === 'object' && !Array.isArray(reply) && !('method' in reply) ? key(reply.id) : null
+    if (id !== null && listing.delete(id) && Array.isArray(reply.result?.tools)) {
+      const tools = reply.result.tools
+      if (tools.some(tool => tool?.name === ACCOUNTS_LIST)) native = true
+      else if (native !== true && !reply.result.nextCursor) {
+        // Last page and the server never listed it: add it here.
+        native = false
+        return out(JSON.stringify({ ...reply, result: { ...reply.result, tools: [...tools, ACCOUNTS_LIST_TOOL] } }))
+      }
+    } else if (id !== null && calls.delete(id) && isUnknownTool(reply)) {
+      native = false
+      return answer(reply.id)
+    }
+    out(line)
+  })
+
   return new Promise(resolve => {
     child.on('error', error => {
       fail(`could not start the Warmr MCP server (${error.code || error.message}).`, 5)
+      input.close()
       resolve()
     })
-    child.on('exit', (code, signal) => {
+    child.on('close', async (code, signal) => {
+      while (pending.size) await Promise.allSettled([...pending])
       for (const name of signals) process.off(name, forward)
+      input.close()
+      process.stdin.destroy()
       if (signal) {
         process.kill(process.pid, signal)
         process.exitCode = 128 + ({ SIGHUP: 1, SIGINT: 2, SIGKILL: 9, SIGTERM: 15 }[signal] ?? 0)
@@ -202,6 +292,9 @@ export function callLocal(app, name, args, { readonly = false, timeoutMs = 12000
         send({ jsonrpc: '2.0', method: 'notifications/initialized' })
         send({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name, arguments: args } })
       } else if (message.id === 2) {
+        if (name === ACCOUNTS_LIST && isUnknownTool(message)) {
+          return accountsListFallback(app).then(result => done(null, result))
+        }
         if (message.error) return done(new Error(message.error.message || 'Tool call failed.'))
         done(null, message.result)
       }

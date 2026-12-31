@@ -16,9 +16,9 @@ Run `npx -y https://github.com/dylanpakd-cyber/warmr-cli/archive/refs/heads/main
 | `warmr clips schedule` | Schedule the approved plan. |
 | `warmr clips status` | Check a run by ID. |
 | `warmr call <tool> '<json args>'` | Call a full MCP tool name with a JSON object. |
-| `warmr accounts list` | List accounts in the Warmr app on this Mac. Without the app and with `WARMR_TOKEN`, lists hosted accounts. |
-| `warmr accounts add --list-id <id> --handle <name>` | Add handles to an account list. Repeat `--handle` for more. `--dry-run` checks only. |
-| `warmr accounts remove --handle <name>` | Remove a handle. Limit with `--platform` or `--phone`. `--dry-run` checks only. |
+| `warmr accounts list` | List accounts in the Warmr app on this Mac. Without the app and with `WARMR_TOKEN`, lists hosted accounts. Works with Warmr 4.0.0 and later. |
+| `warmr accounts add --list-id <id> --handle <name>` | Add handles to an account list. Repeat `--handle` for more. `--dry-run` checks only. Needs Warmr 4.0.1 or later. |
+| `warmr accounts remove --handle <name>` | Remove a handle. Limit with `--platform` or `--phone`. `--dry-run` checks only. Needs Warmr 4.0.1 or later. |
 | `warmr mcp` | Run a stdio MCP server. See below. |
 | `warmr attach` | Print attach commands and JSON config. |
 

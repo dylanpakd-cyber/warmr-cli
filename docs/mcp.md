@@ -29,3 +29,5 @@ Between prepare and confirm, PUT the exact MP4 or MOV bytes to the private URL w
 ## Stdio
 
 Clients that start a local command can run `npx -y https://github.com/dylanpakd-cyber/warmr-cli/archive/refs/heads/main.tar.gz mcp`. It connects to the Warmr app on your Mac, or to this endpoint when `WARMR_TOKEN` is set and the app isn't installed. See the [CLI guide](cli.md#warmr-mcp) and [setup prompts](../clients/setup-prompts.md).
+
+With the Warmr app, the read-only tool `warmr.accounts.list` is available on Warmr 4.0.0 and later, including with `--readonly`. Warmr 4.0.1 serves it directly. On 4.0.0 the stdio server adds it to `tools/list` and answers it from the app's own account data. `warmr.accounts.add` and `warmr.accounts.remove` need Warmr 4.0.1 or later. Warmr 4.0.0 answers them with `unknown tool`.
