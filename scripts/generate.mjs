@@ -110,3 +110,13 @@ components:
       oneOf:
 ${calls}
 `)
+
+const setup = [['claude-code', 'Claude Code'], ['codex', 'Codex'], ['grok-bot', 'Grok Bot'], ['general', 'Any MCP client']]
+writeFileSync('clients/setup-prompts.md', `# Warmr setup prompts
+
+Copy the prompt for your agent and paste it into that agent. All four attach the same public Warmr CLI and MCP server from [dylanpakd-cyber/warmr-cli](https://github.com/dylanpakd-cyber/warmr-cli). The full guide is at https://docs.warmr.so/agents/connect.
+
+${setup.map(([file, title]) => `- [${title}](#${title.toLowerCase().replaceAll(' ', '-')}) ([single file](setup/${file}.md))`).join('\n')}
+
+${setup.map(([file, title]) => `## ${title}\n\n${readFileSync(`clients/setup/${file}.md`, 'utf8').replace(/^# .*\n\n/, '').trim()}`).join('\n\n')}
+`)

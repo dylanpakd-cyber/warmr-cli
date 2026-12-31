@@ -1,10 +1,36 @@
 {
   "name": "warmr-cli",
   "version": "0.1.0",
+  "description": "Warmr CLI and MCP server for agents: attach Warmr to Claude Code, Codex, Grok Bot and other MCP clients.",
   "license": "MIT",
   "type": "module",
-  "bin": { "warmr": "bin/warmr.mjs" },
-  "engines": { "node": ">=18" },
-  "files": ["bin", "src", "clients", "skills", "docs", "openapi"],
-  "scripts": { "test": "node scripts/check.mjs" }
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dylanpakd-cyber/warmr-cli.git"
+  },
+  "homepage": "https://docs.warmr.so/agents/connect",
+  "bugs": "https://github.com/dylanpakd-cyber/warmr-cli/issues",
+  "keywords": [
+    "warmr",
+    "mcp",
+    "model-context-protocol",
+    "cli"
+  ],
+  "bin": {
+    "warmr": "bin/warmr.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin",
+    "src",
+    "clients",
+    "skills",
+    "docs",
+    "openapi"
+  ],
+  "scripts": {
+    "test": "node scripts/check.mjs && node scripts/mcp-check.mjs"
+  }
 }
