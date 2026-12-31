@@ -12,9 +12,9 @@ Default to Draft (`disposition="draft"`). Live is unavailable. Never request `po
 ## Set up accounts once
 
 1. Call `warmr.handles.list`. Ask the owner for their Instagram and TikTok handles, Facebook handles (profile names) and the phone for each. Match each phone to a listed `phone_id`. Ask about unclear matches. Never infer a login.
-2. Register each new account with `warmr.handles.register` using `platform`, `username` and `phone_id`. Leave automatic drafts off for new accounts (`draft_delay_minutes=0`). Do not reset existing settings.
+2. Register each new account with `warmr.handles.register` using only `platform`, `username` and `phone_id`. Omit `draft_delay_minutes` on first registration to preserve any existing automatic draft rule.
 3. Show the account and phone pairs. Ask once whether to make automatic drafts at each platform’s best-practice time for those accounts. Get the owner’s IANA time zone and which accounts to use by default.
-4. Only after a yes, call `warmr.handles.register` again for each approved pair with `draft_delay_minutes=5` and `confirmed=true`. The 5 enables suggested times. It does not set a five-minute delay. To disable, use 0 and omit `confirmed`.
+4. Only after a yes, call `warmr.handles.register` again for each approved pair with `draft_delay_minutes=5` and `confirmed=true`. The 5 enables suggested times. It does not set a five-minute delay. If the owner asks to disable automatic drafts, call `warmr.handles.register` with `draft_delay_minutes=0` and `confirmed=true`.
 
 You can register accounts and enable automatic drafts even when the chosen phone is offline.
 
