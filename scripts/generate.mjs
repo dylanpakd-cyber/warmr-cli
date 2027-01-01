@@ -1,8 +1,32 @@
 import { readFileSync, writeFileSync } from 'node:fs'
+import { commandHelp, COMMANDS, GROUPS, synopsis } from '../src/commands.mjs'
 
 const tools = JSON.parse(readFileSync('src/tools.json', 'utf8'))
+const groups = [...GROUPS, ['status', 'Status']].map(([noun, title]) => [title, Object.keys(COMMANDS).filter(action => action.split(' ')[0] === noun)])
 const reference = tools.map(tool => `## ${tool.name}\n\n${tool.description}`).join('\n\n')
-writeFileSync('skills/warmr/reference.md', `# Warmr tools\n\n${reference}\n`)
+const commands = groups.map(([title, actions]) => `## ${title}\n\n${actions.map(action => `\`\`\`text\n${commandHelp(action)}\n\`\`\``).join('\n\n')}`).join('\n\n')
+writeFileSync('skills/warmr/reference.md', `# Warmr reference
+
+## Warmr app commands
+
+Run these on the Mac where the Warmr app is installed and open, as \`warmr <noun> <verb>\` (or \`npx -y @warmr/cli <noun> <verb>\`). Add \`--json\` for compact JSON. Each command does the same as the matching Warmr MCP tool.
+
+${commands.replaceAll('\n## ', '\n### ').replace(/^## /, '### ')}
+
+## Hosted connector tools
+
+These work with a connector token, without the Mac app.
+
+${reference.replaceAll('## warmr.', '### warmr.')}
+`)
+
+const rows = groups.map(([title, actions]) => `### ${title}\n\n| Command | Purpose |\n| --- | --- |\n${actions.map(action => {
+  const { description, since } = COMMANDS[action]
+  return `| \`${synopsis(action).replaceAll('|', '\\|')}\` | ${description}${since ? ` Needs Warmr ${since} or later.` : ''} |`
+}).join('\n')}`).join('\n\n')
+const cli = readFileSync('docs/cli.md', 'utf8')
+const [before, rest] = cli.split('<!-- commands:start -->')
+writeFileSync('docs/cli.md', `${before}<!-- commands:start -->\n${rows}\n<!-- commands:end -->${rest.split('<!-- commands:end -->')[1]}`)
 
 const calls = tools.map(tool => `        - type: object
           required: [name, arguments]

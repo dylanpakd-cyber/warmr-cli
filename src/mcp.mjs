@@ -12,6 +12,7 @@ export const DOCS_URL = 'https://docs.warmr.so/agents/connect'
 export const CONNECT_URL = 'https://app.warmr.so/connect-agent'
 export const DEFAULT_ENDPOINT = 'https://app.warmr.so/api/mcp'
 export const PACKAGE_URL = '@warmr/cli'
+export const VERSION = '0.2.0'
 const SERVER = 'Contents/Resources/AgentMCP/warmr-mcp/warmr-mcp.mjs'
 const WARMRCTL = 'Contents/MacOS/warmrctl'
 
@@ -263,8 +264,13 @@ export function bridge(endpoint, token, { input = process.stdin, output = proces
   }))
 }
 
-// One-shot call to the local app's MCP server, used by `warmr accounts ...`.
-export function callLocal(app, name, args, { readonly = false, timeoutMs = 120000 } = {}) {
+// One-shot call to the local app's MCP server, used by `warmr <noun> <verb>`.
+// `names` lists tool names in order of preference; the first one the app lists
+// is called. `build` receives that tool's input schema (when listed) and returns
+// the arguments. Resolves { name, result }, or { missing: true } when the app
+// offers none of the names.
+export function callLocalTool(app, names, build, { readonly = false, timeoutMs = 120000 } = {}) {
+  const candidates = [names].flat()
   const [command, argv] = localCommand(app, { readonly })
   return new Promise((resolve, reject) => {
     const child = spawn(command, argv, { stdio: ['pipe', 'pipe', 'pipe'] })
@@ -279,28 +285,60 @@ export function callLocal(app, name, args, { readonly = false, timeoutMs = 12000
       error ? reject(error) : resolve(value)
     }
     const timer = setTimeout(() => done(new Error('The Warmr app did not answer in time.')), timeoutMs)
-    child.on('error', error => done(new Error(`Could not start the Warmr MCP server (${error.code || error.message}).`)))
+    child.on('error', error => done(new Error(`Could not start the Warmr app connection (${error.code || error.message}).`)))
     child.stderr.on('data', chunk => { stderr = (stderr + chunk).slice(-4000) })
-    child.on('exit', code => done(new Error(`The Warmr MCP server stopped (exit ${code}).${stderr ? `\n${stderr.trim()}` : ''}`)))
+    child.on('exit', code => done(new Error(`The Warmr app connection stopped (exit ${code}). Make sure the Warmr app is open, then try again.${process.env.WARMR_DEBUG && stderr ? `\n${stderr.trim()}` : ''}`)))
     child.stdin.on('error', () => {})
     const send = message => child.stdin.write(`${JSON.stringify(message)}\n`)
+    const listed = new Map()
+    let pages = 0
+    let queue = []
+    let current = null
+    const callNext = () => {
+      current = queue.shift()
+      if (!current) return done(null, { missing: true })
+      let args
+      try { args = build(current.schema) } catch (error) { return done(error) }
+      send({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name: current.name, arguments: args } })
+    }
+    const choose = () => {
+      const found = candidates.find(name => listed.has(name))
+      // Listed: call it. Not listed: the list may be incomplete, so try each name in turn.
+      queue = found ? [{ name: found, schema: listed.get(found)?.inputSchema }] : candidates.map(name => ({ name }))
+      callNext()
+    }
+    const list = cursor => send({ jsonrpc: '2.0', id: 'list', method: 'tools/list', params: cursor ? { cursor } : {} })
     createInterface({ input: child.stdout }).on('line', line => {
       let message
       try { message = JSON.parse(line) } catch { return }
       if (message.id === 1) {
         if (message.error) return done(new Error(message.error.message || 'Initialize failed.'))
         send({ jsonrpc: '2.0', method: 'notifications/initialized' })
-        send({ jsonrpc: '2.0', id: 2, method: 'tools/call', params: { name, arguments: args } })
+        list()
+      } else if (message.id === 'list') {
+        for (const tool of Array.isArray(message.result?.tools) ? message.result.tools : []) {
+          if (typeof tool?.name === 'string') listed.set(tool.name, tool)
+        }
+        if (message.result?.nextCursor && ++pages < 50) return list(message.result.nextCursor)
+        choose()
       } else if (message.id === 2) {
-        if (name === ACCOUNTS_LIST && isUnknownTool(message)) {
-          return accountsListFallback(app).then(result => done(null, result))
+        if (isUnknownTool(message)) {
+          if (current.name === ACCOUNTS_LIST) return accountsListFallback(app).then(result => done(null, { name: ACCOUNTS_LIST, result }))
+          return callNext()
         }
         if (message.error) return done(new Error(message.error.message || 'Tool call failed.'))
-        done(null, message.result)
+        done(null, { name: current.name, result: message.result })
       }
     })
     send({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {
-      protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'warmr-cli', version: '0.1.0' },
+      protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'warmr-cli', version: VERSION },
     } })
   })
+}
+
+// Calls one tool by name with fixed arguments. Resolves the tool result.
+export async function callLocal(app, name, args, options) {
+  const reply = await callLocalTool(app, [name], () => args, options)
+  if (reply.missing) return { isError: true, content: [{ type: 'text', text: `unknown tool: ${name}` }] }
+  return reply.result
 }

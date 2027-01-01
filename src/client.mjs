@@ -45,7 +45,7 @@ export function client(endpoint, token) {
   }
   async function connect() {
     await rpc('initialize', {
-      protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'warmr-cli', version: '0.1.0' },
+      protocolVersion: '2025-11-25', capabilities: {}, clientInfo: { name: 'warmr-cli', version: '0.2.0' },
     })
     return list()
   }
