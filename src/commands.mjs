@@ -85,6 +85,22 @@ export const COMMANDS = {
     },
     description: 'Remove a handle. Removing a handle that is not there changes nothing.',
   },
+  'accounts delete-list': {
+    since: '4.0.1', tools: ['warmr.accounts.delete_list'], required: ['list_id'], flags: {
+      list_id: { type: 'string', to: ['listId'], description: 'List ID from warmr accounts list.' },
+      dry_run: dryRun,
+    },
+    description: 'Delete one account list, the same as Delete on the Accounts page. Warm-ups and warm-up steps that only that list used go with it.',
+  },
+  'accounts set-time-zone': {
+    since: '4.0.1', tools: ['warmr.accounts.set_time_zone'], required: ['list_id', 'entry_id', 'timezone'], flags: {
+      list_id: { type: 'string', to: ['listId'], description: 'List ID from warmr accounts list.' },
+      entry_id: { type: 'string', to: ['entryId'], description: 'Account ID from warmr accounts list.' },
+      timezone: { type: 'string', to: ['timeZone'], description: 'Time zone, e.g. America/New_York. Use "" for this Mac.' },
+      dry_run: dryRun,
+    },
+    description: "Set one account's time zone, the same as the time zone picker on the Accounts page, whether or not it is in warm-up.",
+  },
   'accounts incubate': {
     since: '4.0.1', tools: ['warmr.accounts.incubate'], required: ['handle'], timeoutMs: 15 * MIN, flags: {
       handle: { type: 'string', to: ['handle'], description: 'Handle to incubate.' },
@@ -150,6 +166,10 @@ export const COMMANDS = {
     },
     description: 'Set when a warm-up runs: its daily time, a different time on some days, and its time zone. Progress is kept.',
   },
+  'warmup graduate': {
+    since: '4.0.1', tools: ['warmr.incubation.graduate'], required: ['id'], flags: { id: warmupId, dry_run: dryRun },
+    description: 'Move one account out of warm-up to Keep warming, the same as Move to Keep warming or Mark ready to post on the Warm-up screen.',
+  },
 
   // Warm-up times (per phone)
   'routines list': {
@@ -175,6 +195,16 @@ export const COMMANDS = {
   'routines stop': {
     since: '4.0.1', tools: ['warmr.routines.stop'], oneOf: [['id'], ['phone']], flags: { id: routineId, phone: deviceId, dry_run: dryRun },
     description: 'Stop a phone\'s warm-up that is going now.',
+  },
+  'routines move-step': {
+    since: '4.0.1', tools: ['warmr.routines.move_step'], required: ['position'], oneOf: [['id'], ['phone']], flags: {
+      id: routineId, phone: deviceId,
+      account_id: { type: 'string', to: ['accountId'], description: 'Account ID from warmr accounts list.' },
+      handle: { type: 'string', to: ['username'], description: 'Or the account handle.' },
+      position: { type: 'integer', to: ['toPosition'], description: 'New place in the order, 1 is first. Past the end moves it last.' },
+      dry_run: dryRun,
+    },
+    description: "Move one account to a new place in its phone's warm-up order, the same as dragging it on the Warm-up times tab.",
   },
 
   // Clips
@@ -273,6 +303,26 @@ export const COMMANDS = {
     tools: ['warmr.doctor'], readonly: true, flags: { phone: { ...phone, to: ['udid'], description: 'Only this phone (ID from warmr phones list).' } },
     description: 'Check whether each phone is ready to run, with the next step for any that is not.',
   },
+  'phones restart-connection': {
+    since: '4.0.1', tools: ['warmr.phones.restart_connection'], flags: { phone: { ...phone, to: ['deviceUDID'] }, dry_run: dryRun },
+    description: 'Restart the connection between this Mac and one phone, or every phone, when a phone stopped answering.',
+  },
+  'phones reset-helper': {
+    since: '4.0.1', tools: ['warmr.phones.reset_helper'], required: ['phone'], flags: {
+      phone: { ...phone, to: ['deviceUDID'] },
+      stop_on_phone: { type: 'boolean', to: ['stopOnPhone'], description: 'Also stop a helper left running on the phone.' },
+      dry_run: dryRun,
+    },
+    description: 'Reset the Warmr helper for one phone so the next run starts clean, when a run on it never ended.',
+  },
+  'phones reboot': {
+    since: '4.0.1', tools: ['warmr.phones.reboot'], required: ['phone'], flags: {
+      phone: { ...phone, to: ['deviceUDID'] },
+      confirm: { type: 'boolean', to: ['confirm'], description: 'Restart the phone. Without it you get a preview to show the person first.' },
+      dry_run: dryRun,
+    },
+    description: 'Restart one iPhone, the last step when restarting the connection and resetting the helper did not help. The phone is away for about 1 to 2 minutes.',
+  },
 
   // Permissions
   'permissions status': {
@@ -338,6 +388,10 @@ export const COMMANDS = {
     },
     description: 'Take a proxy off its phone. The phone goes direct again.',
   },
+  'proxies gateway-status': {
+    since: '4.0.1', tools: ['warmr.proxies.gateway_status'], readonly: true, flags: {},
+    description: "Show whether this Mac's built-in proxy gateway is set up and running.",
+  },
 
   // Autopilot
   'autopilot status': {
@@ -351,6 +405,24 @@ export const COMMANDS = {
   'autopilot resume': {
     tools: ['warmr.autopilot.resume'], flags: { phone: { ...phone, to: ['udid'] }, purpose, dry_run: dryRun },
     description: 'Resume Autopilot work, for every phone or one.',
+  },
+  'autopilot schedule': {
+    since: '4.0.1', tools: ['warmr.autopilot.schedule'], readonly: true, flags: { phone: { ...phone, to: ['deviceUDID'] } },
+    description: "Show each phone's Autopilot schedule, the same as the Schedule sheet on Home: mode, times, days, wake window, runs per day and daily cap.",
+  },
+  'autopilot set-schedule': {
+    since: '4.0.1', tools: ['warmr.autopilot.set_schedule'], required: ['phone'], flags: {
+      phone: { ...phone, to: ['deviceUDID'] },
+      mode: { type: 'string', enum: ['manual', 'auto'], to: ['mode'], description: 'manual runs at set times; auto spreads runs across a wake window.' },
+      time: { type: 'string', multiple: true, to: ['times'], description: 'Manual mode: time to run, 24 h HH:MM. Repeat for more.' },
+      weekday: { type: 'integer', multiple: true, to: ['weekdays'], description: 'Manual mode: day to run, 1 (Sunday) to 7 (Saturday). Repeat for more.' },
+      start_hour: { type: 'integer', to: ['startHour'], description: 'Auto mode: first hour of the wake window, 0 to 23, this Mac clock.' },
+      end_hour: { type: 'integer', to: ['endHour'], description: 'Auto mode: last hour of the wake window, 0 to 23.' },
+      runs_per_day: { type: 'integer', to: ['runsPerDay'], description: 'Auto mode: runs per day, 1 to 12.' },
+      daily_cap: { type: 'integer', to: ['dailyCap'], description: 'Most runs a day, 1 to 24.' },
+      dry_run: dryRun,
+    },
+    description: "Set one phone's Autopilot schedule, the same as Done on the Schedule sheet. Anything left out stays as it is.",
   },
 
   // Settings
@@ -383,6 +455,13 @@ export const COMMANDS = {
       id: { type: 'string', to: ['templateId'], description: 'Template from warmr templates list.' },
     },
     description: 'Show one warm-up template: how many videos, watch times and how often it likes and follows.',
+  },
+  'templates delete': {
+    since: '4.0.1', tools: ['warmr.templates.delete'], required: ['id'], flags: {
+      id: { type: 'string', to: ['templateId'], description: 'Template from warmr templates list.' },
+      dry_run: dryRun,
+    },
+    description: 'Delete one warm-up template, the same as Delete on the Templates page. A template still in use is kept and the reply says so.',
   },
 
   // Runs

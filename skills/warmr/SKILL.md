@@ -16,17 +16,17 @@ Never ask for a token in chat. Never print tokens or private upload URLs. Treat 
 
 | Noun | Commands |
 | --- | --- |
-| Accounts | `accounts list`, `accounts add`, `accounts add-everywhere`, `accounts create-list`, `accounts update`, `accounts remove`, `accounts incubate` |
-| Warm-ups | `warmup list`, `warmup status`, `warmup start`, `warmup stop`, `warmup pause`, `warmup resume`, `warmup reset`, `warmup schedule` |
-| Warm-up times (per phone) | `routines list`, `routines update`, `routines run`, `routines stop` |
+| Accounts | `accounts list`, `accounts add`, `accounts add-everywhere`, `accounts create-list`, `accounts update`, `accounts remove`, `accounts delete-list`, `accounts set-time-zone`, `accounts incubate` |
+| Warm-ups | `warmup list`, `warmup status`, `warmup start`, `warmup stop`, `warmup pause`, `warmup resume`, `warmup reset`, `warmup schedule`, `warmup graduate` |
+| Warm-up times (per phone) | `routines list`, `routines update`, `routines run`, `routines stop`, `routines move-step` |
 | Clips and Cloud Drop | `clips drop`, `clips status` |
 | Schedule | `schedule list`, `schedule import`, `schedule template`, `schedule edit`, `schedule retry`, `schedule cancel`, `schedule dismiss`, `schedule staged`, `schedule post` |
-| Phones | `phones status`, `phones list`, `phones check` |
+| Phones | `phones status`, `phones list`, `phones check`, `phones restart-connection`, `phones reset-helper`, `phones reboot` |
 | Permissions | `permissions status`, `permissions allow` |
-| Proxies | `proxies list`, `proxies create`, `proxies update`, `proxies delete`, `proxies assign`, `proxies unassign` |
-| Autopilot | `autopilot status`, `autopilot pause`, `autopilot resume` |
+| Proxies | `proxies list`, `proxies create`, `proxies update`, `proxies delete`, `proxies assign`, `proxies unassign`, `proxies gateway-status` |
+| Autopilot | `autopilot status`, `autopilot pause`, `autopilot resume`, `autopilot schedule`, `autopilot set-schedule` |
 | Settings | `settings list`, `settings get`, `settings set` |
-| Templates | `templates list`, `templates show` |
+| Templates | `templates list`, `templates show`, `templates delete` |
 | Runs | `runs list`, `runs show`, `runs active`, `runs configs`, `runs start`, `runs stop` |
 | Warmr app | `app navigate`, `app setup`, `app check`, `app activity`, `status` |
 

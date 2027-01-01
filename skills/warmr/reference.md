@@ -66,6 +66,24 @@ Remove a handle. Removing a handle that is not there changes nothing. Needs Warm
 ```
 
 ```text
+warmr accounts delete-list --list-id <id>
+Delete one account list, the same as Delete on the Accounts page. Warm-ups and warm-up steps that only that list used go with it. Needs Warmr 4.0.1 or later.
+  --list-id <id> (required) List ID from warmr accounts list.
+  --dry-run Check without saving.
+  --json Print compact JSON.
+```
+
+```text
+warmr accounts set-time-zone --list-id <id> --entry-id <id> --timezone <zone>
+Set one account's time zone, the same as the time zone picker on the Accounts page, whether or not it is in warm-up. Needs Warmr 4.0.1 or later.
+  --list-id <id> (required) List ID from warmr accounts list.
+  --entry-id <id> (required) Account ID from warmr accounts list.
+  --timezone <zone> (required) Time zone, e.g. America/New_York. Use "" for this Mac.
+  --dry-run Check without saving.
+  --json Print compact JSON.
+```
+
+```text
 warmr accounts incubate --handle <handle>
 Add a handle and start its warm-up. Warmr picks the account age, niche and daily warm time, and shows a summary. Run it again with --age, --keyword or --warm-time to change a choice. Can take several minutes. Needs Warmr 4.0.1 or later.
   --handle <handle> (required) Handle to incubate.
@@ -150,6 +168,14 @@ Set when a warm-up runs: its daily time, a different time on some days, and its 
   --json Print compact JSON.
 ```
 
+```text
+warmr warmup graduate --id <id>
+Move one account out of warm-up to Keep warming, the same as Move to Keep warming or Mark ready to post on the Warm-up screen. Needs Warmr 4.0.1 or later.
+  --id <id> (required) Warm-up ID from warmr warmup list.
+  --dry-run Check without saving.
+  --json Print compact JSON.
+```
+
 ### Warm-up times (per phone)
 
 ```text
@@ -186,6 +212,19 @@ warmr routines stop (--id <id> | --phone <phone>)
 Stop a phone's warm-up that is going now. Needs Warmr 4.0.1 or later.
   --id <id> Warm-up times ID from warmr routines list.
   --phone <phone> Phone ID from warmr phones list.
+  --dry-run Check without saving.
+  Give --id or --phone.
+  --json Print compact JSON.
+```
+
+```text
+warmr routines move-step --position <number> (--id <id> | --phone <phone>)
+Move one account to a new place in its phone's warm-up order, the same as dragging it on the Warm-up times tab. Needs Warmr 4.0.1 or later.
+  --id <id> Warm-up times ID from warmr routines list.
+  --phone <phone> Phone ID from warmr phones list.
+  --account-id <id> Account ID from warmr accounts list.
+  --handle <handle> Or the account handle.
+  --position <number> (required) New place in the order, 1 is first. Past the end moves it last.
   --dry-run Check without saving.
   Give --id or --phone.
   --json Print compact JSON.
@@ -317,6 +356,32 @@ Check whether each phone is ready to run, with the next step for any that is not
   --json Print compact JSON.
 ```
 
+```text
+warmr phones restart-connection
+Restart the connection between this Mac and one phone, or every phone, when a phone stopped answering. Needs Warmr 4.0.1 or later.
+  --phone <phone> Only this phone (name or ID from warmr phones list).
+  --dry-run Check without saving.
+  --json Print compact JSON.
+```
+
+```text
+warmr phones reset-helper --phone <phone>
+Reset the Warmr helper for one phone so the next run starts clean, when a run on it never ended. Needs Warmr 4.0.1 or later.
+  --phone <phone> (required) Only this phone (name or ID from warmr phones list).
+  --stop-on-phone Also stop a helper left running on the phone.
+  --dry-run Check without saving.
+  --json Print compact JSON.
+```
+
+```text
+warmr phones reboot --phone <phone>
+Restart one iPhone, the last step when restarting the connection and resetting the helper did not help. The phone is away for about 1 to 2 minutes. Needs Warmr 4.0.1 or later.
+  --phone <phone> (required) Only this phone (name or ID from warmr phones list).
+  --confirm Restart the phone. Without it you get a preview to show the person first.
+  --dry-run Check without saving.
+  --json Print compact JSON.
+```
+
 ### Permissions
 
 ```text
@@ -394,6 +459,12 @@ Take a proxy off its phone. The phone goes direct again. Needs Warmr 4.0.1 or la
   --json Print compact JSON.
 ```
 
+```text
+warmr proxies gateway-status
+Show whether this Mac's built-in proxy gateway is set up and running. Needs Warmr 4.0.1 or later.
+  --json Print compact JSON.
+```
+
 ### Autopilot
 
 ```text
@@ -418,6 +489,28 @@ warmr autopilot resume
 Resume Autopilot work, for every phone or one.
   --phone <phone> Only this phone (name or ID from warmr phones list).
   --purpose <posting|warmup|incubator|routines|all> Only this kind of work. Default: all.
+  --dry-run Check without saving.
+  --json Print compact JSON.
+```
+
+```text
+warmr autopilot schedule
+Show each phone's Autopilot schedule, the same as the Schedule sheet on Home: mode, times, days, wake window, runs per day and daily cap. Needs Warmr 4.0.1 or later.
+  --phone <phone> Only this phone (name or ID from warmr phones list).
+  --json Print compact JSON.
+```
+
+```text
+warmr autopilot set-schedule --phone <phone>
+Set one phone's Autopilot schedule, the same as Done on the Schedule sheet. Anything left out stays as it is. Needs Warmr 4.0.1 or later.
+  --phone <phone> (required) Only this phone (name or ID from warmr phones list).
+  --mode <manual|auto> manual runs at set times; auto spreads runs across a wake window.
+  --time <HH:MM> (repeatable) Manual mode: time to run, 24 h HH:MM. Repeat for more.
+  --weekday <number> (repeatable) Manual mode: day to run, 1 (Sunday) to 7 (Saturday). Repeat for more.
+  --start-hour <number> Auto mode: first hour of the wake window, 0 to 23, this Mac clock.
+  --end-hour <number> Auto mode: last hour of the wake window, 0 to 23.
+  --runs-per-day <number> Auto mode: runs per day, 1 to 12.
+  --daily-cap <number> Most runs a day, 1 to 24.
   --dry-run Check without saving.
   --json Print compact JSON.
 ```
@@ -458,6 +551,14 @@ List warm-up templates.
 warmr templates show --id <id>
 Show one warm-up template: how many videos, watch times and how often it likes and follows.
   --id <id> (required) Template from warmr templates list.
+  --json Print compact JSON.
+```
+
+```text
+warmr templates delete --id <id>
+Delete one warm-up template, the same as Delete on the Templates page. A template still in use is kept and the reply says so. Needs Warmr 4.0.1 or later.
+  --id <id> (required) Template from warmr templates list.
+  --dry-run Check without saving.
   --json Print compact JSON.
 ```
 

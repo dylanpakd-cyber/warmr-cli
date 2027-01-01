@@ -19,6 +19,8 @@ These run on the Mac where the Warmr app is installed and open. Each one does th
 | `warmr accounts create-list --name <name> --phone <phone> --platform <tiktok\|instagram\|facebook>` | Create an account list for one platform on one phone, when warmr accounts list has none. Needs Warmr 4.0.1 or later. |
 | `warmr accounts update --list-id <id> --entry-id <id> --username <handle>` | Rename an account or change its nickname. Needs Warmr 4.0.1 or later. |
 | `warmr accounts remove (--handle <handle> \| --list-id <id> --entry-id <id>)` | Remove a handle. Removing a handle that is not there changes nothing. Needs Warmr 4.0.1 or later. |
+| `warmr accounts delete-list --list-id <id>` | Delete one account list, the same as Delete on the Accounts page. Warm-ups and warm-up steps that only that list used go with it. Needs Warmr 4.0.1 or later. |
+| `warmr accounts set-time-zone --list-id <id> --entry-id <id> --timezone <zone>` | Set one account's time zone, the same as the time zone picker on the Accounts page, whether or not it is in warm-up. Needs Warmr 4.0.1 or later. |
 | `warmr accounts incubate --handle <handle>` | Add a handle and start its warm-up. Warmr picks the account age, niche and daily warm time, and shows a summary. Run it again with --age, --keyword or --warm-time to change a choice. Can take several minutes. Needs Warmr 4.0.1 or later. |
 
 ### Warm-ups
@@ -33,6 +35,7 @@ These run on the Mac where the Warmr app is installed and open. Each one does th
 | `warmr warmup resume --id <id>` | Resume a paused warm-up where it left off. |
 | `warmr warmup reset --id <id>` | Start a warm-up again from day 1. Needs Warmr 4.0.1 or later. |
 | `warmr warmup schedule --id <id>` | Set when a warm-up runs: its daily time, a different time on some days, and its time zone. Progress is kept. Needs Warmr 4.0.1 or later. |
+| `warmr warmup graduate --id <id>` | Move one account out of warm-up to Keep warming, the same as Move to Keep warming or Mark ready to post on the Warm-up screen. Needs Warmr 4.0.1 or later. |
 
 ### Warm-up times (per phone)
 
@@ -42,6 +45,7 @@ These run on the Mac where the Warmr app is installed and open. Each one does th
 | `warmr routines update --id <id>` | Set the times and days a phone warms its accounts. Needs Warmr 4.0.1 or later. |
 | `warmr routines run (--id <id> \| --phone <phone>)` | Warm a phone's accounts now. Needs Warmr 4.0.1 or later. |
 | `warmr routines stop (--id <id> \| --phone <phone>)` | Stop a phone's warm-up that is going now. Needs Warmr 4.0.1 or later. |
+| `warmr routines move-step --position <number> (--id <id> \| --phone <phone>)` | Move one account to a new place in its phone's warm-up order, the same as dragging it on the Warm-up times tab. Needs Warmr 4.0.1 or later. |
 
 ### Clips and Cloud Drop
 
@@ -71,6 +75,9 @@ These run on the Mac where the Warmr app is installed and open. Each one does th
 | `warmr phones status` | Show each phone: its name, whether it is connected, its accounts and its proxy. Needs Warmr 4.0.1 or later. |
 | `warmr phones list` | List phones with their names and IDs. |
 | `warmr phones check` | Check whether each phone is ready to run, with the next step for any that is not. |
+| `warmr phones restart-connection` | Restart the connection between this Mac and one phone, or every phone, when a phone stopped answering. Needs Warmr 4.0.1 or later. |
+| `warmr phones reset-helper --phone <phone>` | Reset the Warmr helper for one phone so the next run starts clean, when a run on it never ended. Needs Warmr 4.0.1 or later. |
+| `warmr phones reboot --phone <phone>` | Restart one iPhone, the last step when restarting the connection and resetting the helper did not help. The phone is away for about 1 to 2 minutes. Needs Warmr 4.0.1 or later. |
 
 ### Permissions
 
@@ -89,6 +96,7 @@ These run on the Mac where the Warmr app is installed and open. Each one does th
 | `warmr proxies delete --proxy <id>` | Delete a proxy. Phones on it go direct again. Needs Warmr 4.0.1 or later. |
 | `warmr proxies assign --proxy <id>` | Put a phone on a proxy. |
 | `warmr proxies unassign --proxy <id>` | Take a proxy off its phone. The phone goes direct again. Needs Warmr 4.0.1 or later. |
+| `warmr proxies gateway-status` | Show whether this Mac's built-in proxy gateway is set up and running. Needs Warmr 4.0.1 or later. |
 
 ### Autopilot
 
@@ -97,6 +105,8 @@ These run on the Mac where the Warmr app is installed and open. Each one does th
 | `warmr autopilot status` | Show what Autopilot has paused, for every phone or one. |
 | `warmr autopilot pause` | Pause new Autopilot work, for every phone or one. An account already running finishes. |
 | `warmr autopilot resume` | Resume Autopilot work, for every phone or one. |
+| `warmr autopilot schedule` | Show each phone's Autopilot schedule, the same as the Schedule sheet on Home: mode, times, days, wake window, runs per day and daily cap. Needs Warmr 4.0.1 or later. |
+| `warmr autopilot set-schedule --phone <phone>` | Set one phone's Autopilot schedule, the same as Done on the Schedule sheet. Anything left out stays as it is. Needs Warmr 4.0.1 or later. |
 
 ### Settings
 
@@ -112,6 +122,7 @@ These run on the Mac where the Warmr app is installed and open. Each one does th
 | --- | --- |
 | `warmr templates list` | List warm-up templates. |
 | `warmr templates show --id <id>` | Show one warm-up template: how many videos, watch times and how often it likes and follows. |
+| `warmr templates delete --id <id>` | Delete one warm-up template, the same as Delete on the Templates page. A template still in use is kept and the reply says so. Needs Warmr 4.0.1 or later. |
 
 ### Runs
 
