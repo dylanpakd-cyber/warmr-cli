@@ -87,3 +87,12 @@ With only the hosted connector (a connector token, no Mac app), the tools are `w
 3. For each clip and account: compute the byte count and SHA-256 of the original file, call `warmr.clips.prepare`, PUT the bytes to the returned `put_url` with the returned `content_type` and no credentials, then call `warmr.clips.confirm`. The CLI does all of this with `warmr clips upload <file> --account-id <id>`.
 4. Call `warmr.clips.plan` with the `upload_id`, caption, `disposition="draft"` and the owner's `time_zone`. Show the local day, time and zone. Schedule with `warmr.clips.schedule` and the `plan_id` once approved (or right away for an account with automatic drafts). For a custom time, plan again with `scheduled_at` and get a fresh yes before scheduling with `confirmed=true`.
 5. Check progress with `warmr.clips.status` and the `run_id`. If a schedule reply is lost, plan again with the same `upload_id`; never schedule an existing run twice.
+
+## When a run doesn't finish
+
+Handle stopped or incomplete runs yourself using Warmr's tools before asking the owner. Never ask the owner to debug, and never mention internal steps, prompts, paths, model names, or raw error types—share only plain outcomes and the next human step if one is needed.
+
+1. **Check status and leftovers first.** Call `warmr.clips.status` (or `warmr.setup.status` / `warmr status`) to see the real outcome. If the same draft flow failed more than twice, assume leftover state from an earlier attempt (a stale pending note, an unfinished edit, or an open sheet) and clear it or redo the draft rather than stalling.
+2. **Protect the four boundaries.** Never discard a real saved draft, never publish a test post to a public audience, never act on a different `@handle`, and never double-post. When unsure whether a clip went through, redo a draft; for a live post, save it as a draft instead so it can never post twice.
+3. **Reconnect and retry.** If a run died right after starting because the phone wasn't ready, reconnect the phone (resetting Mac Bluetooth once if needed) and retry the run. Never quit or relaunch the social app to recover.
+4. **Escalate only physical or account blockers.** Stop and give the owner one clear action only when a human must step in: the iPhone is unplugged or locked, the account is signed out or needs a security code, or macOS Bluetooth or Camera permission needs to be allowed in System Settings.
